@@ -215,7 +215,15 @@ p { margin: 0 0 1em; }
 .pillar li { margin-bottom: .4em; }
 .pillar li::marker { color: var(--green); }
 .panel { background: var(--card); border-radius: var(--radius); padding: 28px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; min-height: 200px; }
-.tag { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-weight: 600; line-height: 1; }
+/* Tags without the dark panel box: a clean, airy cluster that keeps each pill. */
+.tag-group { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+.tag-group .tag { box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+/* Platform tags: deliberate 3-over-2 rows instead of an automatic wrap. */
+.tag-group--rows { flex-direction: column; gap: 12px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+@media (max-width: 520px) { .tag-row { gap: 8px; } .tag-group--rows .tag { padding: 7px 11px; font-size: .85rem; } }
+.tag { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-weight: 600; line-height: 1; transition: transform .15s; }
+.tag:hover { transform: translateY(-2px); }
 .tag .ic, .badge .ic, .btn .ic, .copy .ic, .nav-links .ic { vertical-align: 0; flex: none; }
 .tag.ok { background: rgba(76, 175, 58, .18); color: #9be88a; border: 2px solid var(--green); }
 .tag.no { background: rgba(220, 70, 60, .14); color: #ff9d94; border: 2px solid #b5443a; text-decoration: line-through; }
@@ -320,6 +328,8 @@ p { margin: 0 0 1em; }
   .nav-links.right { grid-row: 3; justify-content: flex-start; padding-bottom: 14px; }
   .nav.open .nav-links { display: flex; }
   .nav-links a { padding: 12px 14px; }
+  /* In the stacked menu the switcher must hug its links, not stretch the full row. */
+  .nav-links .lang-switch { align-self: flex-start; margin-right: 0; }
 }
 @media (max-width: 820px) {
   .section { padding: 56px 0; }
@@ -332,10 +342,15 @@ p { margin: 0 0 1em; }
 
 /* ---------- Boarding pass ---------- */
 .flex { text-align: center; font-weight: 600; margin-top: 28px; color: var(--muted); }
+.slide-hint { display: block; margin-top: 10px; font-weight: 400; font-size: .85rem; opacity: .75; font-style: italic; }
+@media (hover: none), (pointer: coarse), (max-width: 700px) { .slide-hint { display: none; } }
 .ticket { display: grid; grid-template-columns: 1fr 220px; max-width: 860px; margin: 0 auto; border-radius: 20px; overflow: hidden;
   background: linear-gradient(135deg, var(--yellow), #e0a90c); color: #1a1500; box-shadow: 0 14px 36px rgba(0,0,0,.45); }
-.ticket-main { padding: 28px 32px; }
-.ticket-stub { padding: 28px 24px; background: #1a3a14; color: var(--text); border-left: 4px dashed rgba(0,0,0,.45); display: flex; flex-direction: column; justify-content: center; gap: 4px; position: relative; }
+.ticket-main { grid-column: 1; grid-row: 1; padding: 28px 32px; }
+/* The banner lives beneath the green stub inside the ticket's right column. */
+.ticket > .soul-banner { grid-column: 2; grid-row: 1; margin: 0; border: 0; border-radius: 0; max-width: none;
+  background: radial-gradient(circle at 50% 40%, #26331f 0%, #101c10 78%); }
+.ticket-stub { grid-column: 2; grid-row: 1; padding: 28px 24px; background: #1a3a14; color: var(--text); border-left: 4px dashed rgba(0,0,0,.45); display: flex; flex-direction: column; justify-content: center; gap: 4px; position: relative; z-index: 1; transition: transform .3s ease, opacity .3s ease; }
 .ticket .lbl { display: block; font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; opacity: .7; }
 .ticket .val { display: block; font-family: var(--font-title); font-size: 1.5rem; line-height: 1.2; margin-bottom: 10px; }
 .ticket .val.ok { color: #8be07a; }
@@ -344,9 +359,41 @@ p { margin: 0 0 1em; }
 .ticket-route .val { font-size: clamp(1.6rem, 5vw, 2.6rem); }
 .ticket-route .arrow .ic { width: 2.4rem; height: 2.4rem; transform: rotate(0deg); }
 .ticket-meta { display: flex; flex-wrap: wrap; gap: 8px 36px; }
+/* Easter egg: on desktop the green stub can be slid left to "tear" the pass. */
+.ticket-stub { touch-action: auto; }
+.ticket-stub.slideable { cursor: ew-resize; user-select: none; }
+.ticket-stub.slideable::after { content: "«"; position: absolute; top: 50%; left: 8px; transform: translateY(-50%); font-size: 1.4rem; opacity: .45; }
+.ticket-stub.slideable:focus-visible { outline: 3px solid #8be07a; outline-offset: -6px; }
+.ticket-stub.sliding { transition: none; }
+.ticket-stub.torn { animation: stub-tear .45s cubic-bezier(.4,0,.7,.2) forwards; pointer-events: none; }
+@keyframes stub-tear {
+  0%   { transform: translateX(0); opacity: 1; }
+  70%  { transform: translateX(-108%); opacity: .5; }
+  100% { transform: translateX(-110%) rotate(-3deg); opacity: 0; }
+}
+/* Timeless Soul banner: a quiet sign-off under the boarding pass. */
+.soul-banner { display: flex; align-items: center; justify-content: center; gap: 14px; max-width: 860px; margin: 18px auto 0; padding: 14px 20px; border: 1px solid rgba(255,211,106,.28); border-radius: 14px;
+  background: linear-gradient(90deg, rgba(12,28,16,.95), rgba(26,58,20,.95), rgba(12,28,16,.95)); color: #ffd36a; text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.soul-banner:hover, .soul-banner:focus-visible { border-color: #ffd36a; box-shadow: 0 0 24px rgba(255,211,106,.18); transform: translateY(-2px); outline: none; }
+.soul-banner .ic { width: 28px; height: 28px; flex: none; filter: drop-shadow(0 0 6px rgba(255,211,106,.5)); }
+.soul-banner b { display: block; font-family: var(--font-title); font-size: 1.15rem; letter-spacing: 3px; text-transform: uppercase; }
+.soul-banner small { display: block; font-size: .72rem; letter-spacing: 1.5px; color: var(--muted); margin-top: 2px; }
 @media (max-width: 700px) {
   .ticket { grid-template-columns: 1fr; }
-  .ticket-stub { border-left: 0; border-top: 4px dashed rgba(0,0,0,.45); }
+  .ticket-main, .ticket > .soul-banner, .ticket-stub { grid-column: 1; }
+  .ticket-main { grid-row: 1; }
+  .ticket > .soul-banner { grid-row: 2; display: none; }
+  .ticket-stub { grid-row: 2; border-left: 0; border-top: 4px dashed rgba(0,0,0,.45); }
+}
+/* Touch devices (and narrow desktop windows) keep the pass static. */
+@media (hover: none), (pointer: coarse), (max-width: 700px) {
+  .ticket-stub.slideable::after { content: none; }
+  .ticket-stub.slideable { cursor: default; }
+}
+/* Below ~520px the pass can't render at full width without clipping its text,
+   so hide it (and its caption) instead of letting it overflow. */
+@media (max-width: 520px) {
+  .ticket, .ticket + .flex { display: none; }
 }
 
 /* ---------- About ---------- */
@@ -446,15 +493,30 @@ a.badge { text-decoration: none; }
 a.badge:hover { filter: brightness(1.15); }
 
 /* ---------- Engagement upgrades ---------- */
-.quick { max-width: 460px; margin: 28px auto 0; padding: 16px 18px; background: rgba(0,0,0,.4); border: 2px solid var(--green); border-radius: var(--radius); }
-.quick-title { margin: 0 0 10px; font-weight: 600; color: var(--text); }
-.seg { display: flex; gap: 6px; justify-content: center; margin-bottom: 12px; }
-.seg button { flex: 1; font: 600 .9rem var(--font-body); padding: 8px 10px; border-radius: 8px; border: 2px solid var(--green-dark); background: transparent; color: var(--text); cursor: pointer; min-height: 44px; }
-.seg button[aria-selected="true"] { background: var(--yellow); border-color: var(--yellow); color: #1a1500; }
-.quick-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: #0b140c; border-radius: 10px; padding: 8px 8px 8px 14px; }
-.quick-addr { font-family: ui-monospace, 'Cascadia Mono', Menlo, monospace; color: #ffe27a; font-size: 1.05rem; word-break: break-all; text-align: left; }
-.quick .copy { margin: 0; min-height: 44px; padding: 8px 16px; }
-.quick-note { margin: 10px 0 0; font-size: .85rem; color: var(--muted); }
+/* Compact, centered quick-join card: big platform tabs on top, IP + prominent Copy below. */
+.quick {
+  position: relative;
+  width: min(460px, 100%);
+  margin: 26px auto 0;
+  padding: 14px;
+  background: linear-gradient(160deg, rgba(28,50,34,.92), rgba(11,20,12,.92));
+  border: 2px solid var(--green-dark);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.quick-title { margin: 2px 0 12px; font-size: .85rem; font-weight: 600; color: var(--muted); letter-spacing: .02em; text-align: center; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.seg button { font: 700 1rem var(--font-body); padding: 12px 8px; border-radius: 12px; border: 2px solid var(--green-dark); background: var(--card); color: var(--text); cursor: pointer; min-height: 50px; transition: background .15s, color .15s, transform .12s; }
+.seg button:hover { border-color: var(--green); background: var(--card-2); }
+.seg button[aria-selected="true"] { background: var(--yellow); border-color: var(--yellow); color: #1a1500; box-shadow: 0 4px 0 var(--yellow-dark); }
+.seg button[aria-selected="true"]:hover { transform: translateY(-1px); }
+.quick-row { display: flex; gap: 8px; align-items: stretch; background: #08120a; border: 1px solid var(--green-dark); border-radius: 12px; padding: 8px; }
+.quick-lines { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-left: 6px; }
+.quick-addr { font-family: ui-monospace, 'Cascadia Mono', Menlo, monospace; color: #ffe27a; font-size: 1.1rem; word-break: break-all; text-align: left; }
+.quick-sub { font-family: ui-monospace, 'Cascadia Mono', Menlo, monospace; color: #cfe8c6; font-size: .9rem; text-align: left; }
+.quick .copy { margin: 0; min-height: 48px; padding: 10px 20px; font-size: .95rem; border-radius: 10px; box-shadow: 0 4px 0 var(--yellow-dark); flex: none; }
+.quick .copy:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--yellow-dark); }
+.quick-note { margin: 10px 0 0; font-size: .82rem; color: var(--muted); text-align: center; }
 .status { margin: 8px 0 0; font-size: .9rem; color: #9be88a; display: flex; gap: 8px; align-items: center; justify-content: center; }
 .status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
 .status.off { color: var(--muted); } .status.off .dot { background: #777; box-shadow: none; }

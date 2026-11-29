@@ -259,7 +259,7 @@ def footer(lang, updated):
     return """  <footer class="footer">
     <div class="container footer-grid">
       <div class="f-brand">
-        <a class="brand" href="%(home)s"><img class="pixel" src="/assets/logo.webp" width="40" height="40" alt=""><span>Matcha<b>SMP</b></span></a>
+        <a class="brand" href="%(home)s"><span>Matcha<b>SMP</b></span></a>
         <p>%(tagline)s</p>
       </div>
       <nav class="f-col" aria-label="%(explore)s">
@@ -307,8 +307,8 @@ def head(lang, title, description, url, jsonld, alt_block, md_href):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://u.crbo.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
   <script src="/js/legacy-redirect.js"></script>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>%(title)s</title>
   <meta name="description" content="%(description)s">
   <link rel="canonical" href="%(url)s">
@@ -347,7 +347,8 @@ def head(lang, title, description, url, jsonld, alt_block, md_href):
 
 
 def page_shell(lang, body, title, description, url, jsonld, updated, current, alt_block, rel):
-    md_href = rel[:-5] + ".md" if rel.endswith(".html") else rel + "index.md"
+    md_rel = P(lang, rel)
+    md_href = md_rel[:-5] + ".md" if md_rel.endswith(".html") else md_rel + "index.md"
     return (head(lang, title, description, url, jsonld, alt_block, md_href) + nav(lang, current, rel) + "\n"
             + body + "\n" + footer(lang, updated) +
             '\n  <script src="/js/main.js"></script>\n</body>\n</html>\n')

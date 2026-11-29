@@ -20,7 +20,8 @@ Sin pay-to-win
 
 ¿Listo ya? Copia la dirección:
 
-`play.matchasmp.eu`
+play.matchasmp.eu
+Puerto: 19132
 
 Se requiere Minecraft 26.3.
 
@@ -90,7 +91,12 @@ Empieza en el PC, continúa en la consola y termina en el móvil. MatchaSMP sinc
 * Inventario y XP compartidos
 * Juega con amigos desde cualquier dispositivo
 
-Java Bedrock Xbox PlayStation Switch
+Java
+ Bedrock
+ Xbox
+
+PlayStation
+ Switch
 
 ## Mina diamantes a 10.700 metros
 
@@ -108,12 +114,14 @@ AsientoCualquier plataforma
 
 PuertaÚnete abajo
 
+**Timesoul**Un huevo de Pascua hecho por nuestra comunidad
+
 Pasajero
 Tú
 Estado
 Relajado en MatchaSMP
 
-Sí, de verdad: jugable incluso desde un avión sobre el Atlántico.
+Sí, de verdad: jugable incluso desde un avión sobre el Atlántico. Psst… desliza la parte verde hacia la izquierda.
 
 ## Cómo unirte
 

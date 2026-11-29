@@ -3,33 +3,45 @@
 # allow search indexing and AI input/RAG, but not AI training.
 # https://contentsignals.org/
 
+# Hidden easter egg — excluded from crawling and indexing for every user-agent.
+# Listed first in every group; the specific rule wins over the broad "Allow: /" below.
+
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /easteregg.html
 Allow: /
 
 # Search and real-time AI answer crawlers: welcome.
 User-agent: Googlebot
+Disallow: /easteregg.html
 Allow: /
 
 User-agent: Bingbot
+Disallow: /easteregg.html
 Allow: /
 
 User-agent: OAI-SearchBot
+Disallow: /easteregg.html
 Allow: /
 
 User-agent: ChatGPT-User
+Disallow: /easteregg.html
 Allow: /
 
 User-agent: PerplexityBot
+Disallow: /easteregg.html
 Allow: /
 
 User-agent: Perplexity-User
+Disallow: /easteregg.html
 Allow: /
 
 User-agent: ClaudeBot
+Disallow: /easteregg.html
 Allow: /
 
 User-agent: Applebot
+Disallow: /easteregg.html
 Allow: /
 
 # Training-only crawlers: no training on this site's content.

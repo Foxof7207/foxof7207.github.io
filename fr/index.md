@@ -20,7 +20,8 @@ Rejoindre le Discord
 
 Prêt maintenant ? Copiez l'adresse :
 
-`play.matchasmp.eu`
+play.matchasmp.eu
+Port : 19132
 
 Minecraft 26.3 requis.
 
@@ -90,7 +91,12 @@ Commencez sur PC, continuez sur console, terminez sur votre téléphone. MatchaS
 * Inventaire et XP partagés
 * Jouez entre amis sur n'importe quel appareil
 
-Java Bedrock Xbox PlayStation Switch
+Java
+ Bedrock
+ Xbox
+
+PlayStation
+ Switch
 
 ## Minez des diamants à 10 700 mètres
 
@@ -108,12 +114,14 @@ SiègeToute plateforme
 
 PorteRejoignez ci-dessous
 
+**Timesoul**Un œuf de Pâques créé par notre communauté
+
 Passager
 Vous
 Statut
 Détente sur MatchaSMP
 
-Oui, vraiment : jouable même depuis un avion au-dessus de l'Atlantique.
+Oui, vraiment : jouable même depuis un avion au-dessus de l'Atlantique. Psst… faites glisser le talon vert vers la gauche.
 
 ## Comment rejoindre
 

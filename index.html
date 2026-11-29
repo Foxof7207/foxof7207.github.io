@@ -282,7 +282,10 @@
             <button role="tab" data-q="console" aria-selected="false">Console</button>
           </div>
           <div class="quick-row">
-            <code class="quick-addr" id="quick-addr" aria-live="polite">play.matchasmp.eu</code>
+            <div class="quick-lines">
+              <span class="quick-addr" id="quick-addr" aria-live="polite">play.matchasmp.eu</span>
+              <span class="quick-sub" id="quick-sub" hidden>Port: 19132</span>
+            </div>
             <button class="copy" id="quick-copy" data-copy="play.matchasmp.eu"><i class="ic" style="--i:url(/assets/icons/copy.svg)" aria-hidden="true"></i> Copy</button>
           </div>
           <p class="quick-note" id="quick-note">Minecraft 26.3 required.</p>
@@ -335,7 +338,7 @@
             </ul>
             <p>No pay-for-power, no purchasable gear, no paid advantages in survival.</p>
           </div>
-          <div class="panel" aria-label="What the store sells">
+          <div class="tag-group" aria-label="What the store sells">
             <span class="tag ok"><i class="ic" style="--i:url(/assets/icons/check.svg)" aria-hidden="true"></i> Cosmetics</span><span class="tag ok"><i class="ic" style="--i:url(/assets/icons/check.svg)" aria-hidden="true"></i> Quality of life</span>
             <span class="tag no"><i class="ic" style="--i:url(/assets/icons/x.svg)" aria-hidden="true"></i> Paid power</span><span class="tag no"><i class="ic" style="--i:url(/assets/icons/x.svg)" aria-hidden="true"></i> Paid items</span><span class="tag no"><i class="ic" style="--i:url(/assets/icons/x.svg)" aria-hidden="true"></i> Paid advantages</span>
           </div>
@@ -351,9 +354,17 @@
               <li>Play with friends on any device</li>
             </ul>
           </div>
-          <div class="panel" aria-label="Supported platforms">
-            <span class="tag ok"><i class="ic" style="--i:url(/assets/icons/java.svg)" aria-hidden="true"></i> Java</span><span class="tag ok"><i class="ic" style="--i:url(/assets/icons/minecraft.svg)" aria-hidden="true"></i> Bedrock</span><span class="tag ok"><i class="ic" style="--i:url(/assets/icons/xbox.svg)" aria-hidden="true"></i> Xbox</span><span class="tag ok"><i class="ic" style="--i:url(/assets/icons/playstation.svg)" aria-hidden="true"></i> PlayStation</span><span class="tag ok"><i class="ic" style="--i:url(/assets/icons/nintendoswitch.svg)" aria-hidden="true"></i> Switch</span>
+          <div class="tag-group tag-group--rows" aria-label="Supported platforms">
+          <div class="tag-row">
+            <span class="tag ok"><i class="ic" style="--i:url(/assets/icons/java.svg)" aria-hidden="true"></i> Java</span>
+            <span class="tag ok"><i class="ic" style="--i:url(/assets/icons/minecraft.svg)" aria-hidden="true"></i> Bedrock</span>
+            <span class="tag ok"><i class="ic" style="--i:url(/assets/icons/xbox.svg)" aria-hidden="true"></i> Xbox</span>
           </div>
+          <div class="tag-row">
+            <span class="tag ok"><i class="ic" style="--i:url(/assets/icons/playstation.svg)" aria-hidden="true"></i> PlayStation</span>
+            <span class="tag ok"><i class="ic" style="--i:url(/assets/icons/nintendoswitch.svg)" aria-hidden="true"></i> Switch</span>
+          </div>
+        </div>
         </div>
       </div>
     </section>
@@ -376,6 +387,7 @@
               <div><span class="lbl">Gate</span><span class="val">Join below</span></div>
             </div>
           </div>
+          <a class="soul-banner" href="/easteregg.html" aria-label="Timesoul — An easter egg made by our community"><i class="ic" style="--i:url(/assets/icons/sprout.svg)" aria-hidden="true"></i><span><b>Timesoul</b><small>An easter egg made by our community</small></span></a>
           <div class="ticket-stub">
             <span class="lbl">Passenger</span>
             <span class="val">You</span>
@@ -383,7 +395,7 @@
             <span class="val ok">Chilling on MatchaSMP</span>
           </div>
         </div>
-        <p class="flex">Yes, really: playable even from a plane over the middle of the Atlantic.</p>
+        <p class="flex">Yes, really: playable even from a plane over the middle of the Atlantic. <span class="slide-hint">Psst… slide the green stub to the left.</span></p>
       </div>
     </section>
 
@@ -465,7 +477,7 @@
   <footer class="footer">
     <div class="container footer-grid">
       <div class="f-brand">
-        <a class="brand" href="/"><img class="pixel" src="/assets/logo.webp" width="40" height="40" alt=""><span>Matcha<b>SMP</b></span></a>
+        <a class="brand" href="/"><span>Matcha<b>SMP</b></span></a>
         <p>A non pay-to-win crossplay survival SMP. Java, Bedrock and console, one world.</p>
       </div>
       <nav class="f-col" aria-label="Explore">

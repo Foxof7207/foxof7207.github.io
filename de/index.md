@@ -20,7 +20,8 @@ Discord beitreten
 
 Schon bereit? Kopiere die Adresse:
 
-`play.matchasmp.eu`
+play.matchasmp.eu
+Port: 19132
 
 Minecraft 26.3 erforderlich.
 
@@ -90,7 +91,12 @@ Fang am PC an, spiele auf der Konsole weiter und beende auf dem Handy. MatchaSMP
 * Gemeinsames Inventar und XP
 * Spiele mit Freunden auf jedem Gerät
 
-Java Bedrock Xbox PlayStation Switch
+Java
+ Bedrock
+ Xbox
+
+PlayStation
+ Switch
 
 ## Diamanten schürfen in 10.700 Metern Höhe
 
@@ -108,12 +114,14 @@ PlatzJede Plattform
 
 GateUnten beitreten
 
+**Timesoul**Ein Osterei, von unserer Community gemacht
+
 Passagier
 Du
 Status
 Entspannt auf MatchaSMP
 
-Ja, wirklich: spielbar sogar aus einem Flugzeug über dem Atlantik.
+Ja, wirklich: spielbar sogar aus einem Flugzeug über dem Atlantik. Psst… ziehe den grünen Abschnitt nach links.
 
 ## So trittst du bei
 

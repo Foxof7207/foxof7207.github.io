@@ -20,7 +20,8 @@ Join Discord
 
 Ready now? Copy the address:
 
-`play.matchasmp.eu`
+play.matchasmp.eu
+Port: 19132
 
 Minecraft 26.3 required.
 
@@ -90,7 +91,12 @@ Start on your PC, continue on your console, finish on your phone. MatchaSMP sync
 * Shared inventory and XP
 * Play with friends on any device
 
-Java Bedrock Xbox PlayStation Switch
+Java
+ Bedrock
+ Xbox
+
+PlayStation
+ Switch
 
 ## Mine Diamonds at 35,000 Feet
 
@@ -108,12 +114,14 @@ SeatAny platform
 
 GateJoin below
 
+**Timesoul**An easter egg made by our community
+
 Passenger
 You
 Status
 Chilling on MatchaSMP
 
-Yes, really: playable even from a plane over the middle of the Atlantic.
+Yes, really: playable even from a plane over the middle of the Atlantic. Psst… slide the green stub to the left.
 
 ## How to Join
 
@@ -144,7 +152,7 @@ Opens Minecraft and adds the server for you (Windows, Android, iPhone, iPad). Or
 
 ### Console
 
-Friend: MatchaSMP
+Friend: MatchaEU
 
 1. Add `MatchaEU` as a friend on your platform
 2. Open Minecraft

@@ -20,6 +20,8 @@ var I18N = { de: {
  " tab?": "?",
  "TO DO": "OFFEN",
  "Copied!": "Kopiert!",
+ "Port: 19132": "Port: 19132",
+ "Friend: MatchaSMP": "Freund: MatchaSMP",
  "Java 26.3 required.": "Java 26.3 erforderlich.",
  "Needs your console's online subscription.": "Erfordert das Online-Abo deiner Konsole.",
  "Port 19132. On Windows, Android and iOS the \"Add to Minecraft\" button below does it for you.": "Port 19132. Unter Windows, Android und iOS erledigt das der Button „Zu Minecraft hinzufügen“ unten für dich.",
@@ -70,6 +72,8 @@ var I18N = { de: {
  " tab?": "?",
  "TO DO": "PENDIENTE",
  "Copied!": "¡Copiado!",
+ "Port: 19132": "Puerto: 19132",
+ "Friend: MatchaSMP": "Amigo: MatchaSMP",
  "Java 26.3 required.": "Se requiere Java 26.3.",
  "Needs your console's online subscription.": "Requiere la suscripción en línea de tu consola.",
  "Port 19132. On Windows, Android and iOS the \"Add to Minecraft\" button below does it for you.": "Puerto 19132. En Windows, Android e iOS, el botón «Añadir a Minecraft» de abajo lo hace por ti.",
@@ -257,7 +261,7 @@ function T(en, fr) {
   var side = document.querySelector('.wiki-side');
   if (bar && slot && side) {
     var navH = 68, docked = false, ticking = false, moveTimer;
-    var desktop = window.matchMedia('(min-width: 901px)');
+    var desktop = window.matchMedia('(min-width: 1001px)');
     var place = function () {
       ticking = false;
       if (!desktop.matches) {
@@ -307,16 +311,17 @@ function T(en, fr) {
     : (/Android|iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'bedrock'
     : 'java';
   var data = {
-    java: { addr: 'play.matchasmp.eu', copy: 'play.matchasmp.eu', note: T('Java 26.3 required.', 'Minecraft Java 26.3 requis.') },
-    bedrock: { addr: 'play.matchasmp.eu · port 19132', copy: 'play.matchasmp.eu', note: T('Port 19132. On Windows, Android and iOS the "Add to Minecraft" button below does it for you.', 'Port 19132. Sous Windows, Android et iOS, le bouton « Ajouter à Minecraft » ci-dessous s\'en charge.') },
-    console: { addr: 'Friend: MatchaSMP', copy: 'MatchaSMP', note: T('Needs your console\'s online subscription.', 'Nécessite l\'abonnement en ligne de votre console.') }
+    java: { addr: 'play.matchasmp.eu', sub: '', copy: 'play.matchasmp.eu', note: T('Java 26.3 required.', 'Minecraft Java 26.3 requis.') },
+    bedrock: { addr: 'play.matchasmp.eu', sub: T('Port: 19132', 'Port : 19132'), copy: 'play.matchasmp.eu', note: T('Port 19132. On Windows, Android and iOS the "Add to Minecraft" button below does it for you.', 'Port 19132. Sous Windows, Android et iOS, le bouton « Ajouter à Minecraft » ci-dessous s\'en charge.') },
+    console: { addr: T('Friend: MatchaSMP', 'Ami : MatchaSMP'), sub: '', copy: 'MatchaSMP', note: T('Needs your console\'s online subscription.', 'Nécessite l\'abonnement en ligne de votre console.') }
   };
   var tabs = [].slice.call(document.querySelectorAll('.seg [data-q]'));
-  var addr = document.getElementById('quick-addr'), btn = document.getElementById('quick-copy'), note = document.getElementById('quick-note');
+  var addr = document.getElementById('quick-addr'), sub = document.getElementById('quick-sub'), btn = document.getElementById('quick-copy'), note = document.getElementById('quick-note');
   function select(k) {
     tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.q === k)); });
     if (!addr) return;
     addr.textContent = data[k].addr; btn.setAttribute('data-copy', data[k].copy); note.textContent = data[k].note;
+    sub.textContent = data[k].sub; sub.hidden = !data[k].sub;
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { select(t.dataset.q); }); });
   if (tabs.length) select(guess);
@@ -327,6 +332,57 @@ function T(en, fr) {
     card.classList.add('recommended');
     var tag = document.createElement('span'); tag.className = 'rec'; tag.textContent = T('Suggested for your device', 'Suggéré pour votre appareil');
     card.appendChild(tag);
+  }
+
+  // ---- Boarding-pass easter egg: slide the green stub right to tear the pass ----
+  // Desktop pointers only: touch devices and small screens keep the pass static.
+  var stub = document.querySelector('.ticket-stub');
+  if (stub && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 701px)').matches) {
+    stub.classList.add('slideable');
+    stub.setAttribute('tabindex', '0');
+    stub.setAttribute('role', 'button');
+    var slideLabels = {
+      en: 'Slide the boarding pass stub to the left',
+      fr: 'Faites glisser le talon vers la gauche',
+      de: 'Ziehen Sie den Bordkartenabschnitt nach links',
+      es: 'Desliza el talón de la tarjeta hacia la izquierda'
+    };
+    stub.setAttribute('aria-label', slideLabels[LANG] || slideLabels.en);
+
+    var openEgg = function () {
+      if (stub.classList.contains('torn')) return;
+      stub.style.transform = '';
+      stub.style.opacity = '';
+      stub.classList.add('torn');
+      window.location.href = '/easteregg.html';
+    };
+    var dragging = false, startX = 0, moved = 0, threshold = 0;
+
+    stub.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      dragging = true; startX = e.clientX; moved = 0;
+      threshold = stub.getBoundingClientRect().width * 0.6;
+      stub.classList.add('sliding');
+      stub.setPointerCapture(e.pointerId);
+    });
+    stub.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      moved = Math.max(0, startX - e.clientX);
+      stub.style.transform = 'translateX(-' + moved + 'px)';
+      stub.style.opacity = String(Math.max(0.25, 1 - moved / (threshold * 2)));
+    });
+    var endDrag = function () {
+      if (!dragging) return;
+      dragging = false;
+      stub.classList.remove('sliding');
+      if (moved >= threshold) openEgg();
+      else { stub.style.transform = ''; stub.style.opacity = ''; }
+    };
+    stub.addEventListener('pointerup', endDrag);
+    stub.addEventListener('pointercancel', endDrag);
+    stub.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowLeft') { e.preventDefault(); openEgg(); }
+    });
   }
 
   // Real player count, hidden if the lookup fails
