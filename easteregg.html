@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Timesoul — a little something from MatchaSMP</title>
+<title>Timesoul 0.12 — a little something from MatchaSMP community</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -30,26 +30,41 @@ canvas{display:block;cursor:crosshair;box-shadow:0 0 40px #000}
 // =====================================================================
 //  TIMESOUL — configuration. Behaviour is driven by these attribute tables.
 // =====================================================================
-const VERSION = 'v0.10.0';
+const VERSION = 'v0.12.0';
 const TS = 32;               // tile size (px)
 const WALL_H = 22;           // 3/4 view: how far walls and tall objects rise above their footprint (px)
 const HUMAN_STRETCH = 1.25;  // 3/4 view: people are drawn taller than they are wide
 // Dungeons are viewed zoomed in so a 9-tile-tall area fills the screen.
 // Bottom walls stand full height and fade to 'alpha' while the player is within 'side' px to either side and between
 // 'above' px behind them and 'below' px in front of them.
-const FADE_WALL = { alpha:0.28, side:72, above:84, below:16 };
-const DUNGEON_VIEW_TILES = 9;
+const FADE_WALL = { alpha:0.28, side:72, above:84, below:16 };   // (before v0.11.0) bottom walls faded near the player
+// v0.11.0 dollhouse framing: a wall in front of you (south of you, with open floor behind it) is drawn cut away to a
+// low frame `cut` px tall, like the open side of a dollhouse; walls behind you stand full height.
+const WALL_BOX = { back:22, side:14, front:10, cap:-0.3, shadow:0.32 };   // v0.12.0 grid-dungeon walls: how deep each inward face is drawn (px), and the wall top's shade
+const DOLLHOUSE = { cut:9, edge:'rgba(255,240,210,0.28)', section:-0.42 };
+const DUNGEON_VIEW_TILES = 9;   // (before v0.11.0) dungeon zoom
+// v0.11.0 dungeons: a grid of single-screen rooms. pw/ph = tiles from one room's wall to the next (interior 17×9);
+// cols×rows = the grid (a dungeon may set grid:[c,r]); locks = Small-Key doors per floor [min,max] (a dungeon may set
+// locks:[per floor]); loops = chance of an extra doorway between neighbours; stretch = how often growth continues from
+// the newest rooms (longer paths); area = room tiles per monster at density 1. view = screen area the room is fitted into.
+// shapes (v0.12.0): weights for each room's shape (the start, puzzle and master's rooms stay plain rectangles).
+const DUNGEON_GRID = { pw:18, ph:10, cols:5, rows:4, locks:[1, 2], loops:0.25, stretch:0.6, area:40, layout:'grid2',
+  shapes:{ rect:1.2, octagon:2, notched:2, L:1.5, plus:1.5, pillars:1.5, narrow:1.5 },
+  view:{ top:44, bottom:122, side:16, maxZoom:1.6 }, scroll:7, light:1.35 };   // light: your light radius × this (rooms are wider than the old close view)
 const RESPAWN_COOLDOWN = 60;  // seconds before a slain monster can appear again in the same room or camp
 const PROJ_LIFT = 12;        // 3/4 view: projectiles fly at chest height above their ground shadow
 // 3/4 view per creature look: fly = hover height (px, with a ground shadow); stretch = vertical scale for walkers.
 const LOOK_3Q = { default:{ stretch:1.18 }, bandit:{ stretch:1 }, wisp:{ fly:12 }, bat:{ fly:16 }, imp:{ fly:8, stretch:1.1 }, guardian:{ stretch:1.12 }, lich:{ stretch:1.12 }, forgemaster:{ stretch:1.1 }, archivist:{ stretch:1.15, fly:4 }, warden:{ stretch:1.15 }, sovereign:{ stretch:1.18, fly:6 }, treant:{ stretch:1.12 }, serpent:{ stretch:1 }, leviathan:{ stretch:1.05, fly:4 }, herald:{ stretch:1.15, fly:6 }, knight:{ stretch:1 }, dummy:{ stretch:1 }, crab:{ stretch:1 }, thornling:{ stretch:1 } };
 const VW = 960, VH = 600;    // logical view size
 const HUD_BAR = 0.84;
+const TRINKET_BTN = { w:118, h:24 };   // v0.12.0: the Trinkets button in the top-right corner
 const HUD_HEALTH = { w:300, h:16, above:110 };     // v0.10.0: health bar size and its top's distance from the bottom of the screen
 const COMPASS = { r:22, gap:12 };                 // v0.10.0: compass radius, gap from the minimap
 const NPC_LABEL = { range:340, size:12 };         // v0.10.0: names over villagers within this many px
 const HOME_MARK = { color:'#e05a40', size:6 };    // v0.10.0: your house on the minimap and world map
 const CHEST_LOCK = { enabled:true };
+const FLOW_RADIUS = { dungeon:40, world:90 };   // steps the enemies' path field reaches out from you
+const SAVE_FOLDERS = { keep:5 };   // v0.11.0: saves kept in each Thread folder (and the Echo folder), newest first
 const POTION_CAP = { max:5, items:['potion', 'mending', 'elixir'] };   // v0.10.0: most of each draught you can carry; extras go to the Storage Room   // v0.10.0: dungeon chests open only once their room's monsters are defeated        // scale of the powers bar (eight powers and three draughts)
 
 // ---------- Character creation (New Game, after the difficulty) ----------
@@ -81,7 +96,7 @@ const DIFF_ORDER = ['easy', 'normal', 'hard', 'corrupted'];
 
 // ---------- Tiles ----------
 const T = { VOID:0, FLOOR:1, WALL:2, DOOR:3, DOOR_OPEN:4, LOCKED:5, STAIRS_DOWN:6, STAIRS_UP:7,
-            GRASS:8, PATH:9, TREE:10, HOUSE:11, WATER:12, FLOWER:13, PLAZA:14, SEALED:15, PILLAR:16, ROCK:17, ICE:18, CLIFF:19, DEEP:20, CSTAIR:21, BASALT:22, FURN:23, SHALLOW:24, RUNESEAL:25, PLATE:26 };
+            GRASS:8, PATH:9, TREE:10, HOUSE:11, WATER:12, FLOWER:13, PLAZA:14, SEALED:15, PILLAR:16, ROCK:17, ICE:18, CLIFF:19, DEEP:20, CSTAIR:21, BASALT:22, FURN:23, SHALLOW:24, RUNESEAL:25, PLATE:26, KEYDOOR:27 };
 // tall: drawn standing up in the 3/4 view. Collision is always the tile's own footprint.
 // Walls and cliffs with open ground to their north are drawn inside their footprint (no raised top),
 // so a wall you walk up to from above stops you exactly where it is drawn.
@@ -114,6 +129,7 @@ const TILE_DEF = [
   { id:'shallow',     solid:false },                           // wadeable sea shallows (the Coral Shallows): slows you
   { id:'runeseal',    solid:true },                            // a glowing seal a puzzle holds shut (over stairs, or across a cave alcove)
   { id:'plate',       solid:false },                           // a pressure plate (puzzles)
+  { id:'keydoor',     solid:true,  opaque:true, tall:true, interact:'keydoor', requires:'smallkey' },   // v0.11.0: an iron door that takes one Small Key
 ];
 
 // ---------- Visual themes ----------
@@ -180,6 +196,43 @@ const ITEMS = {
   locket:      { name:"Pip's Locket", kind:'quest', icon:'locket', color:'#ffd36a', desc:'Gold, with a tiny hourglass. Pip lost it.' },
   gatekey:     { name:'Gate Key', kind:'key', icon:'key', color:'#c8d0e0', desc:'Old bronze, cold to the touch. It fits a dungeon gate.' },
   bosskey:     { name:'Seal-Key', kind:'key', icon:'key', color:'#ffd36a', desc:'Opens a sealed door in this place.' },
+  // v0.11.0 trinkets: key items with passive effects ('fx'). You can wear as many as your maximum time charges.
+  //   fx keys: hp (+max health), def (+defense), dmg (×melee), speed (×move), cd (×power cooldowns), enhDur (+s Enhanced),
+  //   enhCd (×Enhanced cooldown), gold (×coins), heal (×draught healing), regen (HP/s), onKill (HP per kill), bolt (×Chrono Bolt),
+  //   shard (×time-shard drops), iframes (+s after a hit)
+  tr_grave:   { name:"Gravewarden's Ring", kind:'trinket', icon:'trinket', color:'#9adfb8', fx:{ onKill:3 }, desc:'Each foe you slay gives back 3 health.' },
+  tr_seed:    { name:'Seed of Hours',      kind:'trinket', icon:'trinket', color:'#7ad06a', fx:{ regen:0.5 }, desc:'Slowly mends you: 1 health every 2 seconds.' },
+  tr_ember:   { name:'Ember Signet',       kind:'trinket', icon:'trinket', color:'#ff8a4a', fx:{ dmg:1.1 }, desc:'Weapon strikes deal 10% more damage.' },
+  tr_coil:    { name:'Coil Bangle',        kind:'trinket', icon:'trinket', color:'#b8e070', fx:{ speed:1.08 }, desc:'You move 8% faster.' },
+  tr_shell:   { name:'Bell Shell',         kind:'trinket', icon:'trinket', color:'#7ad8e8', fx:{ heal:1.3 }, desc:'Draughts and elixirs heal 30% more.' },
+  tr_locket:  { name:'Frost Locket',       kind:'trinket', icon:'trinket', color:'#bfe6ff', fx:{ def:2 }, desc:'+2 defense.' },
+  tr_thunder: { name:'Thunder Charm',      kind:'trinket', icon:'trinket', color:'#f4e46a', fx:{ cd:0.88 }, desc:'Powers recover 12% faster.' },
+  tr_seal:    { name:"Warden's Seal",      kind:'trinket', icon:'trinket', color:'#b88aff', fx:{ enhDur:2 }, desc:'Enhanced Mode lasts 2 seconds longer.' },
+  tr_gear:    { name:'Gear of Vesh',       kind:'trinket', icon:'trinket', color:'#e8dcc0', fx:{ bolt:1.25 }, desc:'Chrono Bolt deals 25% more damage.' },
+  tr_coin:    { name:'Lucky Coin',         kind:'trinket', icon:'trinket', color:'#ffd36a', fx:{ gold:1.25 }, price:60,  desc:'Coins you pick up are worth 25% more (on average).' },
+  tr_iron:    { name:'Iron Heart',         kind:'trinket', icon:'trinket', color:'#a0a8b8', fx:{ hp:15 }, price:90,  desc:'+15 max health.' },
+  tr_tooth:   { name:"Hunter's Tooth",     kind:'trinket', icon:'trinket', color:'#e8d8b0', fx:{ dmg:1.06 }, price:110, desc:'Weapon strikes deal 6% more damage.' },
+  tr_lure:    { name:'Shard Lure',         kind:'trinket', icon:'trinket', color:'#ffe08a', fx:{ shard:1.5 }, price:120, desc:'Foes drop time shards 50% more often.' },
+  tr_steady:  { name:'Steady Heart',       kind:'trinket', icon:'trinket', color:'#ff9a9a', fx:{ iframes:0.2 }, price:140, desc:'After a hit you stay untouchable 0.2 s longer.' },
+  tr_sand:    { name:'Sandglass Pendant',  kind:'trinket', icon:'trinket', color:'#ffd36a', fx:{ enhCd:0.9 }, price:160, desc:'Enhanced Mode recovers 10% faster.' },
+  tr_feather: { name:'Feather Anklet',     kind:'trinket', icon:'trinket', color:'#e8f0ff', fx:{ speed:1.05 }, price:100, desc:'You move 5% faster.' },
+  // v0.12.0 trigger trinkets: 'trig' = { on, cd, do }. on: hurt (you take damage), half (you fall below half health),
+  //   enhStart / enhEnd (Enhanced Mode begins / ends), power (you use a power), kill (you slay a foe). cd: seconds before it can fire again.
+  //   do: heal (HP), shield (absorbs this much damage for 'for' s), speed / dmg (× for 'for' s), slow (stops foes within 'r' px for 'for' s),
+  //   nova (this much damage to foes within 'r' px), zap (this much damage to the nearest foe within 'r' px), charge (+time charges), cool (power cooldowns −s)
+  tr_bell:    { name:'Mourning Bell',      kind:'trinket', icon:'trinket', color:'#9adfb8', trig:{ on:'hurt',     cd:8,  do:{ slow:1.5, r:130 } },          desc:'When you are hit: foes near you stop for 1.5 s. (Every 8 s at most.)' },
+  tr_thorn:   { name:'Thorn Bracelet',     kind:'trinket', icon:'trinket', color:'#7ad06a', trig:{ on:'hurt',     cd:3,  do:{ nova:16, r:80 } },            desc:'When you are hit: thorns deal 16 damage to foes beside you. (Every 3 s.)' },
+  tr_ash:     { name:'Phoenix Ash',        kind:'trinket', icon:'trinket', color:'#ff8a4a', trig:{ on:'half',     cd:60, do:{ heal:35 } },                  desc:'When you fall below half health: heal 35. (Once a minute.)' },
+  tr_ward:    { name:"Serpent's Ward",     kind:'trinket', icon:'trinket', color:'#b8e070', trig:{ on:'half',     cd:40, do:{ shield:40, for:6 } },         desc:'When you fall below half health: a ward absorbs 40 damage for 6 s. (Every 40 s.)' },
+  tr_pearl:   { name:'Tidal Pearl',        kind:'trinket', icon:'trinket', color:'#7ad8e8', trig:{ on:'enhStart', cd:0,  do:{ heal:15, shield:20, for:4 } }, desc:'When you enter Enhanced Mode: heal 15 and gain a 20-point ward for 4 s.' },
+  tr_glacier: { name:'Glacial Heart',      kind:'trinket', icon:'trinket', color:'#bfe6ff', trig:{ on:'enhStart', cd:10, do:{ slow:1.2, r:170 } },          desc:'When you enter Enhanced Mode: foes around you freeze for 1.2 s. (Every 10 s.)' },
+  tr_coilst:  { name:'Storm Coil',         kind:'trinket', icon:'trinket', color:'#f4e46a', trig:{ on:'power',    cd:2,  do:{ zap:20, r:260 } },            desc:'When you use a power: lightning strikes the nearest foe for 20. (Every 2 s.)' },
+  tr_cog:     { name:'Clockwork Tooth',    kind:'trinket', icon:'trinket', color:'#e8dcc0', trig:{ on:'kill',     cd:0.5, do:{ cool:1 } },                  desc:'When you slay a foe: your powers are 1 s closer to ready.' },
+  tr_rabbit:  { name:"Rabbit's Foot",      kind:'trinket', icon:'trinket', color:'#f0e0c8', trig:{ on:'hurt',     cd:6,  do:{ speed:1.3, for:1.5 } }, price:90,  desc:'When you are hit: run 30% faster for 1.5 s. (Every 6 s.)' },
+  tr_berserk: { name:"Berserker's Band",   kind:'trinket', icon:'trinket', color:'#ff7070', trig:{ on:'half',     cd:15, do:{ dmg:1.25, for:8 } }, price:130, desc:'When you fall below half health: strike 25% harder for 8 s. (Every 15 s.)' },
+  tr_windup:  { name:'Wind-up Key',        kind:'trinket', icon:'trinket', color:'#d8c090', trig:{ on:'enhEnd',   cd:0,  do:{ heal:20 } },       price:110, desc:'When Enhanced Mode ends: heal 20.' },
+  tr_hourlk:  { name:'Hourglass Locket',   kind:'trinket', icon:'trinket', color:'#ffd36a', trig:{ on:'half',     cd:90, do:{ charge:1 } },      price:150, desc:'When you fall below half health: gain a time charge. (Every 90 s.)' },
+  smallkey:    { name:'Small Key', kind:'key', icon:'key', color:'#c8d0dc', desc:'Opens one iron door in this place.' },
   timesoul:    { name:'The Timesoul', kind:'relic', icon:'orb', color:'#ffd36a', desc:'It hums when you hold it.' },
   frag_haste:  { name:'Fragment of Haste',  kind:'relic', icon:'shard', color:'#7dffb0', unlocks:'haste',  hpBonus:20, chargeBonus:1, desc:'Unlocks Haste Step [2].' },
   frag_still:  { name:'Fragment of Stillness', kind:'relic', icon:'shard', color:'#8fd0ff', unlocks:'still', hpBonus:20, chargeBonus:1, desc:'Unlocks Stillness [3].' },
@@ -267,6 +320,7 @@ const KEYBINDS = [
   ['power1', 'Power 1', '1'], ['power2', 'Power 2', '2'], ['power3', 'Power 3', '3'], ['power4', 'Power 4', '4'], ['power5', 'Power 5', '5'],
   ['power6', 'Power 6', '6'], ['power7', 'Power 7', '7'], ['power8', 'Power 8', '8'], ['power9', 'Power 9', '9'],
 ];
+KEYBINDS.splice(KEYBINDS.findIndex(k => k[0] === 'journal') + 1, 0, ['trinkets', 'Trinkets', 'v']);   // v0.12.0
 const KEYS_RESERVED = ['escape', 'enter', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'];
 
 // ---------- Player & powers ----------
@@ -584,43 +638,43 @@ const BOSS_ATTACKS = {
 //   cavePuzzle / caveTheme: the cave in the cliffs that holds the dungeon's gate, and the puzzle that guards its Gate Key.
 //   cave:false — no cave (the gate stands in the open).
 const DUNGEONS = {
-  dream:   { name:'The Dream Trial', theme:'dream', floors:1, w:40, h:30, rooms:[6,7], level:0.6, cave:false,
+  dream:   { name:'The Dream Trial', theme:'dream', floors:1, w:40, h:30, rooms:[6,7], level:0.6, cave:false, locks:[0], grid:[4, 3],
              enemies:{ wisp:1 }, density:0.7, boss:'dream_guardian', reward:'timesoul', anchors:false, exit:false, gold:false, treasure:[] },
-  crypt:   { name:'Sunken Crypt', theme:'crypt', floors:2, w:52, h:40, rooms:[9,11], level:1.0,
+  crypt:   { name:'Sunken Crypt', theme:'crypt', trinkets:[{ item:'tr_grave', floor:0 }, { item:'tr_bell', floor:1 }], floors:2, w:52, h:40, rooms:[9,11], level:1.0,
              enemies:{ shade:3, skeleton:2, bat:2 }, density:1.0, boss:'ossric', reward:'frag_haste', memory:'memory1',
              treasure:[ { floor:0, item:'mending' } ], requires:[], puzzle:'sokoban', cavePuzzle:'lanterns', caveTheme:'cave',
              miniboss:{ type:'grask', floor:0, gold:[25,40], reward:'mending' } },
-  hollow:  { name:'Thornroot Hollow', theme:'thorn', floors:2, w:52, h:40, rooms:[9,11], level:1.2,
+  hollow:  { name:'Thornroot Hollow', theme:'thorn', trinkets:[{ item:'tr_seed', floor:0 }, { item:'tr_thorn', floor:1 }], floors:2, w:52, h:40, rooms:[9,11], level:1.2,
              enemies:{ thornling:3, boar:1.2, bat:1.5, shade:1 }, density:1.0, boss:'briar', reward:'frag_bloom', memory:'memory_hollow',
              treasure:[ { floor:0, item:'mending' } ], requires:['crypt'], puzzle:'lanterns', cavePuzzle:'sokoban', caveTheme:'cave',
              miniboss:{ type:'stag', floor:0, gold:[30,45], reward:'mending' } },
-  forge:   { name:'Cinder Forge', theme:'forge', floors:2, w:54, h:42, rooms:[9,11], level:1.4,
+  forge:   { name:'Cinder Forge', theme:'forge', trinkets:[{ item:'tr_ember', floor:0 }, { item:'tr_ash', floor:1 }], floors:2, w:54, h:42, rooms:[9,11], level:1.4,
              enemies:{ imp:3, brute:1.2, cinder_mage:2 }, density:1.0, boss:'kael', reward:'frag_still', memory:'memory2',
              treasure:[ { floor:0, item:'chain_mail' }, { floor:1, item:'mending' } ], requires:['hollow'], puzzle:'braziers', cavePuzzle:'statues', caveTheme:'cave_lava',
              miniboss:{ type:'slag_hound', floor:0, gold:[35,55], reward:'mending' } },
-  temple:  { name:'Temple of Coils', theme:'temple', floors:2, w:54, h:42, rooms:[9,11], level:1.5,
+  temple:  { name:'Temple of Coils', theme:'temple', trinkets:[{ item:'tr_coil', floor:0 }, { item:'tr_ward', floor:1 }], floors:2, w:54, h:42, rooms:[9,11], level:1.5,
              enemies:{ stalker:1.5, spitter:2, bat:1.5, thornling:1 }, density:1.0, boss:'coil', reward:'frag_echo', memory:'memory_temple',
              treasure:[ { floor:0, item:'mending' } ], requires:['forge'], puzzle:'statues', cavePuzzle:'braziers', caveTheme:'cave_lava',
              miniboss:{ type:'matriarch', floor:1, gold:[40,55], reward:'mending' } },
-  drowned: { name:'The Drowned Bell', theme:'drowned', floors:2, w:54, h:42, rooms:[9,11], level:1.6,
+  drowned: { name:'The Drowned Bell', theme:'drowned', trinkets:[{ item:'tr_shell', floor:0 }, { item:'tr_pearl', floor:1 }], floors:2, w:54, h:42, rooms:[9,11], level:1.6,
              enemies:{ crab:2, drowned:2.5, siren:1.5 }, density:1.0, boss:'tide', reward:'frag_tide', memory:'memory_drowned',
              treasure:[ { floor:1, item:'mending' } ], requires:['temple'], puzzle:'bells', cavePuzzle:'ice', caveTheme:'cave_sea',
              miniboss:{ type:'brine', floor:0, gold:[40,60], reward:'mending' } },
-  spire:   { name:'Frozen Spire', theme:'spire', floors:2, w:54, h:42, rooms:[9,11], level:1.7,
+  spire:   { name:'Frozen Spire', theme:'spire', trinkets:[{ item:'tr_locket', floor:0 }, { item:'tr_glacier', floor:1 }], floors:2, w:54, h:42, rooms:[9,11], level:1.7,
              enemies:{ wraith:3, ice_archer:2, golem:1 }, density:1.0, boss:'archivist', reward:'frag_recall', memory:'memory3',
              treasure:[ { floor:0, item:'mending' }, { floor:1, item:'aegis' } ], requires:['drowned'], anchorShift:{ 0:-2 }, puzzle:'ice', cavePuzzle:'bells', caveTheme:'cave_ice',
              miniboss:{ type:'frost_matron', floor:1, gold:[45,65], reward:'mending' } },
-  stormhold:{ name:'Thunderhold', theme:'stormhold', floors:2, w:54, h:42, rooms:[9,11], level:1.8,
+  stormhold:{ name:'Thunderhold', theme:'stormhold', trinkets:[{ item:'tr_thunder', floor:0 }, { item:'tr_coilst', floor:1 }], floors:2, w:54, h:42, rooms:[9,11], level:1.8,
              enemies:{ sprite:2, stormguard:1.2, stormcaller:2 }, density:1.0, boss:'herald', reward:'frag_storm', memory:'memory_storm',
              treasure:[ { floor:0, item:'mending' } ], requires:['spire'], puzzle:'beam', cavePuzzle:'dials', caveTheme:'cave_ice',
              miniboss:{ type:'sentinel', floor:1, gold:[50,70], reward:'mending' } },
   // outro: after its master falls, FINAL_LINES[outro] plays, then the dungeon named in 'reveals' appears in the world.
-  sanctum: { name:'Sanctum of the Warden', theme:'sanctum', floors:1, w:50, h:38, rooms:[8,9], level:1.95,
+  sanctum: { name:'Sanctum of the Warden', theme:'sanctum', trinket:{ item:'tr_seal', floor:0 }, floors:1, w:50, h:38, rooms:[8,9], level:1.95,
              enemies:{ shade:2, brute:1, wraith:2, cinder_mage:1, ice_archer:1 }, density:1.0, boss:'morvane', reward:'frag_sunder', outro:'veshReveal', outroScene:'memory4', reveals:'castle',
              treasure:[ { floor:0, item:'elixir' } ], requires:['crypt','hollow','forge','temple','drowned','spire','stormhold'], puzzle:'glyphs', cavePuzzle:'beam', caveTheme:'cave',
              miniboss:{ type:'oathbreaker', floor:0, gold:[60,80], reward:'elixir' } },
   // The time god's old castle. Hidden (with its gate and Anchor) until the Sanctum falls; its gate needs no key and stands in the open.
-  castle:  { name:'Castle of Hours', theme:'castle', floors:2, w:56, h:44, rooms:[10,12], level:2.2, final:true, hidden:true, cave:false,
+  castle:  { name:'Castle of Hours', theme:'castle', trinkets:[{ item:'tr_gear', floor:0 }, { item:'tr_cog', floor:1 }], floors:2, w:56, h:44, rooms:[10,12], level:2.2, final:true, hidden:true, cave:false,
              enemies:{ still_knight:3, clockwork:2, wraith:1, shade:1 }, density:1.05, boss:'vesh', reward:null, puzzle:'dials',
              treasure:[ { floor:0, item:'elixir' }, { floor:1, item:'mending' } ], requires:['sanctum'],
              miniboss:{ type:'castellan', floor:0, gold:[70,90], reward:'elixir' } },
@@ -719,7 +773,7 @@ const WORLD = {
   // World things that stay hidden until a flag is set (entity id → flag).
   revealed:{ gate_castle:'castle_revealed', anc_castle:'castle_revealed' },
   lore:[ ['two',24,102], ['bargain',76,116], ['envy',112,90], ['whisper',42,160], ['blade',171,132], ['smile',32,58], ['scattered',158,64], ['remains',62,20] ],
-  campActivate:14, campDespawn:22, leash:9, campVillageClear:38,   // tiles
+  campActivate:14, campDespawn:22, leash:16, leashGiveUp:8, campVillageClear:38,   // tiles. v0.12.0: leash 9 → 16; an aggroed creature now chases freely until you're leash + leashGiveUp from its camp, then walks home
   // Saves from older world layouts: their world positions are shifted by (dx, dy) tiles and the explored map is copied across.
   legacy:{ 'v0.5':{ w:160, h:124, dx:12, dy:42 }, 'v0.6':{ w:184, h:180, dx:0, dy:0 }, 'v0.7':{ w:184, h:180, dx:0, dy:0 }, 'v0.8':{ w:184, h:180, dx:0, dy:0 } },
 };
@@ -756,7 +810,7 @@ const HUB = {
   anchor:{ x:29, y:21 },
   npcs:[ { id:'maren', x:26.5, y:18.5 }, { id:'isolde', x:17.5, y:16.5 }, { id:'bram', x:41.5, y:29.5 }, { id:'pip', x:32.5, y:30.5 },
          { id:'wren', x:50.5, y:18.5 }, { id:'tamsin', x:40.5, y:31.5 }, { id:'oswin', x:12.5, y:10.5 }, { id:'hale', x:5.5, y:22.6 },
-         { id:'liesl', x:32.5, y:23.5 }, { id:'dov', x:33.5, y:10.5 }, { id:'ambrose', x:50.6, y:28.4 } ],
+         { id:'liesl', x:32.5, y:23.5 }, { id:'dov', x:33.5, y:10.5 }, { id:'ambrose', x:50.6, y:28.4 }, { id:'odo', x:36.5, y:19.6 } ],
 };
 
 const NPCS = {
@@ -766,6 +820,11 @@ const NPCS = {
   bram:   { speaker:'bram',   robe:'#7a4a2a', hair:'#3a2a1a', skin:'#c89070', shop:['@weapons','leather','@armour'] },   // '@armour' = elemental armour for every element whose quest is done   // '@weapons' = every kind at the forge's current tier
   // The wizard: his quest brings the Elixir of Hours to Isolde's shop; he conjures echoes of defeated masters to fight again (ARENA).
   ambrose:{ speaker:'ambrose', robe:'#3a3a8a', hair:'#e8e8f0', skin:'#d8b090', hat:'#2a2a6a', wizard:true, shop:[] },
+  // v0.11.0: the travelling merchant sells trinkets; more appear as you take back the Warden's seals.
+  odo:    { speaker:'odo', robe:'#6a4a7a', hair:'#3a2a20', skin:'#c8a07a', pack:true,
+            shop:['tr_coin', 'tr_iron', { item:'tr_tooth', requires:'cleared_crypt' }, { item:'tr_feather', requires:'cleared_hollow' }, { item:'tr_lure', requires:'cleared_forge' },
+                  { item:'tr_steady', requires:'cleared_temple' }, { item:'tr_sand', requires:'cleared_drowned' },
+                  'tr_rabbit', { item:'tr_windup', requires:'cleared_crypt' }, { item:'tr_berserk', requires:'cleared_hollow' }, { item:'tr_hourlk', requires:'cleared_forge' }] },
   wren:   { speaker:'wren',   robe:'#8a6a3a', hair:'#5a3a22', skin:'#d8a880', carpenter:true },
   // Villagers. wander: tiles they stroll from home.  talk: lines by progress — the last entry whose flag is set is used.
   tamsin: { speaker:'tamsin', robe:'#4a6a7a', hair:'#c8c8c8', skin:'#b88a68', wander:1,
@@ -794,6 +853,7 @@ const SPEAKERS = {
   isolde:  { name:'Isolde the Healer', color:'#9fe0b0', portrait:'npc', npc:'isolde' },
   pip:     { name:'Pip', color:'#ffcf8a', portrait:'npc', npc:'pip' },
   bram:    { name:'Bram the Smith', color:'#e0a070', portrait:'npc', npc:'bram' },
+  odo:     { name:'Odo the Travelling Merchant', color:'#d8b0ff', portrait:'npc', npc:'odo' },
   ambrose: { name:'Ambrose the Wizard', color:'#a8a8ff', portrait:'npc', npc:'ambrose' },
   wren:    { name:'Wren the Craftsman', color:'#e0c080', portrait:'npc', npc:'wren' },
   tamsin:  { name:'Old Tamsin', color:'#a0c8d8', portrait:'npc', npc:'tamsin' },
@@ -857,11 +917,7 @@ const SFX = {
   chest:  { wave:'triangle', f:400, f2:900, d:0.3,  v:0.07 },
   pickup: { wave:'sine',     f:700, f2:1000,d:0.12, v:0.06 },
   deny:   { wave:'square',   f:140, f2:120, d:0.12, v:0.05 },
-  enh:    { wave:'sine',     f:260, f2:880, d:0.45, v:0.09 },
-  bolt:   { wave:'sine',     f:900, f2:300, d:0.16, v:0.06 },
   dash:   { wave:'triangle', f:200, f2:700, d:0.15, v:0.06 },
-  still:  { wave:'sine',     f:1200,f2:200, d:0.6,  v:0.07 },
-  recall: { wave:'sine',     f:300, f2:1200,d:0.5,  v:0.07 },
   shoot:  { wave:'square',   f:500, f2:300, d:0.07, v:0.03 },
   boom:   { wave:'sawtooth', f:120, f2:30,  d:0.4,  v:0.08, noise:0.12 },
   boss:   { wave:'sawtooth', f:90,  f2:45,  d:1.0,  v:0.1 },
@@ -873,6 +929,19 @@ const SFX = {
   bell1:  { wave:'sine',     f:659, f2:655, d:0.6,  v:0.07 },
   bell2:  { wave:'sine',     f:784, f2:780, d:0.6,  v:0.07 },
   bell3:  { wave:'sine',     f:988, f2:984, d:0.6,  v:0.07 },
+  // v0.11.0 time-themed power sounds. 'parts' layer several voices: at (start s), rev (swells up then cuts, like a sound
+  // played backwards), tick (n clock ticks 'every' s apart, accel < 1 speeds them up), echo (n repeats 'gap' s apart, × decay).
+  enh:    { parts:[ { tick:true, n:6, every:0.07, accel:0.8, f:2600, v:0.05 }, { at:0.32, wave:'sine', f:392, f2:784, d:0.5, v:0.06 }, { at:0.36, wave:'sine', f:587, f2:1175, d:0.55, v:0.04 }, { at:0.4, wave:'triangle', f:1568, f2:1560, d:0.7, v:0.025 } ] },
+  bolt:   { parts:[ { tick:true, n:1, f:3200, v:0.06 }, { at:0.01, wave:'sine', f:1600, f2:620, d:0.16, v:0.05 }, { at:0.02, wave:'triangle', f:2093, f2:2090, d:0.3, v:0.02, echo:{ n:2, gap:0.07, decay:0.5 } } ] },
+  p_haste:{ parts:[ { tick:true, n:6, every:0.022, f:3000, v:0.05 }, { rev:true, wave:'triangle', f:300, f2:1400, d:0.16, v:0.06 } ] },
+  still:  { parts:[ { tick:true, n:2, every:0.12, f:2400, v:0.07 }, { at:0.22, wave:'sine', f:880, f2:878, d:1.3, v:0.06 }, { at:0.22, wave:'sine', f:2217, f2:2210, d:0.9, v:0.025 }, { at:0.22, wave:'sine', f:440, f2:120, d:0.8, v:0.05 } ] },
+  recall: { parts:[ { rev:true, wave:'sine', f:1200, f2:300, d:0.35, v:0.07 }, { tick:true, at:0.0, n:7, every:0.05, accel:0.82, f:2800, v:0.04 }, { at:0.36, wave:'sine', f:1046, f2:1044, d:0.5, v:0.05 } ] },
+  p_bloom:{ parts:[ { wave:'sine', f:523, f2:523, d:0.4, v:0.05 }, { at:0.1, wave:'sine', f:659, f2:659, d:0.4, v:0.05 }, { at:0.2, wave:'sine', f:784, f2:784, d:0.6, v:0.05 }, { tick:true, at:0.3, n:3, every:0.25, f:2200, v:0.025 } ] },
+  p_echo: { parts:[ { tick:true, n:1, f:2600, v:0.06 }, { wave:'triangle', f:740, f2:735, d:0.25, v:0.06, echo:{ n:4, gap:0.11, decay:0.6 } } ] },
+  p_tide: { parts:[ { rev:true, wave:'sine', f:160, f2:520, d:0.3, v:0.08, noise:0.05 }, { at:0.3, wave:'sine', f:520, f2:90, d:0.5, v:0.06, noise:0.06 }, { tick:true, at:0.3, n:4, every:0.06, accel:1.3, f:2000, v:0.03 } ] },
+  p_storm:{ parts:[ { tick:true, n:10, every:0.03, f:3400, v:0.03 }, { wave:'sawtooth', f:1800, f2:200, d:0.25, v:0.04, noise:0.1 }, { at:0.05, wave:'sine', f:1318, f2:1316, d:0.5, v:0.03, echo:{ n:3, gap:0.12, decay:0.6 } } ] },
+  p_trinket:{ parts:[ { tick:true, n:2, every:0.05, f:2900, v:0.04 }, { at:0.06, wave:'sine', f:1568, f2:1560, d:0.35, v:0.035, echo:{ n:1, gap:0.09, decay:0.5 } } ] },
+  p_sunder:{ parts:[ { rev:true, wave:'sawtooth', f:90, f2:400, d:0.22, v:0.06, noise:0.08 }, { at:0.22, wave:'sine', f:110, f2:55, d:0.9, v:0.09 }, { at:0.22, wave:'sine', f:277, f2:270, d:1.1, v:0.035 }, { at:0.22, tick:true, n:3, every:0.18, accel:1.4, f:1800, v:0.03 } ] },
 };
 // =====================================================================
 //  Story: cutscenes and dialogue.  Kept short on purpose — lore lives in the User Guide.
@@ -1050,6 +1119,12 @@ function npcDialog(id) {
     const greet = first ? 'Let me see those wounds, {name}. There. And take this — the first draught is free.'
                         : (heal ? 'Hold still… there. Mended.' : 'Not a scratch. Buying?');
     return shopNodes('isolde', NPCS.isolde.shop, greet);
+  }
+  if (id === 'odo') {   // v0.11.0: the travelling merchant
+    const greet = f.metOdo ? (bossesDefeated() > (f.odoSeen || 0) ? 'New road, new wares. Have a look — I picked these up past the places you cleared.' : 'Back again? Trinkets don\'t wear out, friend. They just wait for the right wrist.')
+      : 'Odo, travelling merchant. Trinkets — little things that hold a little time. Wear as many as your hourglass has grains, they say.';
+    f.metOdo = true; f.odoSeen = bossesDefeated();
+    return shopNodes('odo', NPCS.odo.shop, greet);
   }
   if (id === 'bram') {
     const greet = f.metBram ? `Back for more? My forge can make ${weaponLines().map(L => L.label.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')} weapons right now.` : 'Name\'s Bram. If it cuts or keeps you from being cut, I sell it. Bring me the right metal and I\'ll make better.';
@@ -1265,142 +1340,142 @@ function genDungeon(did, floor) {
   throw new Error('Dungeon generation failed: ' + did);
 }
 
-function carveL(tiles, W, ax, ay, bx, by, hFirst, forbid, dry) {
-  const cells = [[ax, ay]]; let x = ax, y = ay;
-  const stepX = () => { while (x !== bx) { x += Math.sign(bx - x); cells.push([x, y]); } };
-  const stepY = () => { while (y !== by) { y += Math.sign(by - y); cells.push([x, y]); } };
-  if (hFirst) { stepX(); stepY(); } else { stepY(); stepX(); }
-  if (forbid && cells.some(([x, y]) => forbid(x, y))) return false;
-  if (!dry) for (const [x, y] of cells) tiles[y * W + x] = T.FLOOR;
-  return true;
-}
-
+// v0.11.0 — Dungeons are a seeded grid of single-screen rooms (DUNGEON_GRID). Neighbouring rooms share a wall and
+// join through a doorway in its middle: there are no corridors. The rooms form a tree grown from the start room
+// (bottom row), plus a few loop doorways. Lock-and-key: some doorways on the path from the start to the goal (the
+// master's antechamber, or the stairs down) are iron doors that each take a Small Key; each key lies before its door,
+// so only one locked door is ever in reach (no soft-locks). The master's door takes the floor's Seal-Key (big key),
+// which lies past the last iron door.
 function tryGenDungeon(D, did, floor, rng) {
-  const W = D.w, H = D.h, tiles = new Uint8Array(W * H).fill(T.WALL);
+  const GD = DUNGEON_GRID, PW = GD.pw, PH = GD.ph, COLS = D.grid ? D.grid[0] : GD.cols, ROWS = D.grid ? D.grid[1] : GD.rows;
+  const W = COLS * PW + 1, H = ROWS * PH + 1, tiles = new Uint8Array(W * H).fill(T.WALL);
   const final = floor === D.floors - 1, hasBoss = final && !!D.boss;
-  const rooms = [];
-  const overlaps = r => rooms.some(o => r.x - 2 < o.x + o.w && r.x + r.w + 2 > o.x && r.y - 2 < o.y + o.h && r.y + r.h + 2 > o.y);
-  if (hasBoss) {
-    const bw = 13, bh = 11;
-    rooms.push({ x: rint(rng, 2, W - bw - 3), y: rint(rng, 2, H - bh - 3), w: bw, h: bh, boss: true });
-  }
   const target = rint(rng, D.rooms[0], D.rooms[1]);
-  for (let tries = 0; tries < 500 && rooms.filter(r => !r.boss).length < target; tries++) {
-    const w = rint(rng, 6, 11), h = rint(rng, 5, 9);
-    const r = { x: rint(rng, 2, W - w - 3), y: rint(rng, 2, H - h - 3), w, h };
-    if (!overlaps(r)) rooms.push(r);
+  const cell = {}, rooms = [], K = (gx, gy) => gx + ',' + gy, N4 = [[1,0],[-1,0],[0,1],[0,-1]];
+  const add = (gx, gy, parent) => { const r = { gx, gy, x: gx * PW + 1, y: gy * PH + 1, w: PW - 1, h: PH - 1, parent, kids: [], depth: parent ? parent.depth + 1 : 0, doors: [] };
+    r.cx = r.x + (r.w >> 1); r.cy = r.y + (r.h >> 1); if (parent) parent.kids.push(r); cell[K(gx, gy)] = r; rooms.push(r); return r; };
+  const free = (gx, gy) => gx >= 0 && gy >= 0 && gx < COLS && gy < ROWS && !cell[K(gx, gy)];
+  const start = add(rint(rng, 1, COLS - 2), ROWS - 1, null);
+  for (let tries = 0; tries < 400 && rooms.length < target; tries++) {
+    const pool = rng() < GD.stretch ? rooms.slice(-3) : rooms, r = pool[rint(rng, 0, pool.length - 1)];
+    const opts = N4.map(([dx, dy]) => [r.gx + dx, r.gy + dy]).filter(([x, y]) => free(x, y)); if (!opts.length) continue;
+    const [gx, gy] = opts[rint(rng, 0, opts.length - 1)]; add(gx, gy, r);
   }
-  const normal = rooms.filter(r => !r.boss), boss = rooms.find(r => r.boss);
-  if (normal.length < target - 1 || normal.length < 4) return null;
-  for (const r of rooms) { r.cx = r.x + (r.w >> 1); r.cy = r.y + (r.h >> 1); for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) tiles[y * W + x] = T.FLOOR; }
-  const forbid = boss ? (x, y) => x >= boss.x - 1 && x < boss.x + boss.w + 1 && y >= boss.y - 1 && y < boss.y + boss.h + 1 : null;
-  const corridor = (a, b, fb) => { const h = rng() < 0.5; return carveL(tiles, W, a.cx, a.cy, b.cx, b.cy, h, fb) || carveL(tiles, W, a.cx, a.cy, b.cx, b.cy, !h, fb); };
-  // Prim-style spanning connections
-  const conn = [normal[0]], rest = normal.slice(1);
-  while (rest.length) {
-    const cand = [];
-    for (let i = 0; i < rest.length; i++) for (const c of conn) cand.push({ i, c, d: Math.abs(rest[i].cx - c.cx) + Math.abs(rest[i].cy - c.cy) });
-    cand.sort((a, b) => a.d - b.d);
-    let ok = false;
-    for (const k of cand) { if (corridor(rest[k.i], k.c, forbid)) { conn.push(rest.splice(k.i, 1)[0]); ok = true; break; } }
-    if (!ok) return null;
+  if (rooms.length < Math.max(4, target - 1)) return null;
+  const normal = rooms.slice();
+  let boss = null, near = null;
+  if (hasBoss) {   // the master's room: a free cell touching exactly one room (not the start), as deep as possible
+    const cands = [];
+    for (let gy = 0; gy < ROWS; gy++) for (let gx = 0; gx < COLS; gx++) if (free(gx, gy)) { const nb = N4.map(([dx, dy]) => cell[K(gx + dx, gy + dy)]).filter(Boolean); if (nb.length === 1 && nb[0] !== start) cands.push({ gx, gy, nb: nb[0] }); }
+    if (!cands.length) return null; cands.sort((a, b) => b.nb.depth - a.nb.depth || rng() - 0.5);
+    const c = cands[0]; near = c.nb; boss = add(c.gx, c.gy, near); boss.boss = true; rooms.pop(); rooms.push(boss);
   }
-  for (let k = 0; k < 2; k++) { const a = normal[rint(rng, 0, normal.length - 1)], b = normal[rint(rng, 0, normal.length - 1)]; if (a !== b) corridor(a, b, forbid); }
-  let near = null;
-  if (boss) {
-    near = normal.slice().sort((a, b) => (Math.abs(a.cx - boss.cx) + Math.abs(a.cy - boss.cy)) - (Math.abs(b.cx - boss.cx) + Math.abs(b.cy - boss.cy)))[0];
-    corridor(boss, near, null);
+  for (const r of rooms) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) tiles[y * W + x] = T.FLOOR;
+  // the doorway between two neighbouring rooms: the middle of their shared wall
+  const doorBetween = (a, b) => a.gx !== b.gx ? { x: Math.max(a.gx, b.gx) * PW, y: a.cy, side:'v' } : { x: a.cx, y: Math.max(a.gy, b.gy) * PH, side:'h' };
+  const link = (a, b, t) => { const d = doorBetween(a, b); tiles[d.y * W + d.x] = t; const rec = { ...d, a, b, t }; a.doors.push(rec); b.doors.push(rec); return rec; };
+  // the goal and the path to it
+  const goal = boss ? near : normal.filter(r => r !== start).sort((a, b) => b.depth - a.depth || a.gy - b.gy)[0];
+  const path = []; for (let r = goal; r; r = r.parent) path.unshift(r);
+  const nLocks = D.locks ? (D.locks[floor] || 0) : Math.min(path.length - 1, rint(rng, GD.locks[0], GD.locks[1]));
+  const lockAt = new Set(); for (let i = 1; i <= nLocks; i++) lockAt.add(Math.max(1, Math.round(i * (path.length - 1) / (nLocks + 1))));
+  const lockedKid = new Set(); [...lockAt].forEach(i => lockedKid.add(path[i]));
+  // region = iron doors crossed from the start
+  const region = r => { let n = 0; for (let q = r; q && q.parent; q = q.parent) if (lockedKid.has(q)) n++; return n; };
+  for (const r of normal) r.region = region(r);
+  for (const r of normal) if (r.parent) link(r.parent, r, lockedKid.has(r) ? T.KEYDOOR : T.FLOOR);
+  if (boss) { const d = link(near, boss, T.LOCKED); boss.door = { x: d.x, y: d.y }; boss.region = near.region; }
+  // loop doorways between neighbours of the same region (never into the master's room)
+  for (const a of normal) for (const [dx, dy] of [[1,0],[0,1]]) { const b = cell[K(a.gx + dx, a.gy + dy)];
+    if (!b || b.boss || b.parent === a || a.parent === b || a.region !== b.region || rng() > GD.loops) continue; link(a, b, T.FLOOR); }
+  // which rooms hold the keys, the Seal-Key and the trinkets (chosen before shaping: they keep their rooms; one chest per room)
+  const onPath = new Set(path), chestRooms = new Set();
+  const side = (reg, not) => { const all = normal.filter(r => r.region === reg && !not.includes(r) && !chestRooms.has(r));
+    return all.filter(r => !onPath.has(r)).sort((a, b) => b.depth - a.depth)[0] || all.sort((a, b) => b.depth - a.depth)[0]; };
+  const claim = r => { if (r) chestRooms.add(r); return r; };
+  const keyRooms = [];
+  for (let k = 0; k < nLocks; k++) keyRooms.push(claim(side(k, [start]) || side(k, []) || start));
+  const sealRoom = hasBoss ? claim(side(nLocks, [start, near]) || side(nLocks, [start]) || near) : null;
+  const trinketPlan = (D.trinkets || (D.trinket ? [D.trinket] : [])).filter(t => t.floor === floor)
+    .map(t => ({ item: t.item, room: claim(side(Math.max(0, nLocks - 1), [start]) || normal.find(r => !chestRooms.has(r) && r !== start) || null) }));
+  // v0.12.0 room shapes: every room but the start, the puzzle room and the master's room gets a shape (DUNGEON_GRID.shapes).
+  // Shapes only fill corners, edges without doorways and free-standing blocks, so the cross through the room's centre
+  // (which every doorway opens onto) always stays open: no room is cut off and there are still no corridors.
+  const plain = new Set([start, goal, sealRoom, boss].filter(Boolean));
+  const wallIn = (x, y) => { tiles[y * W + x] = T.WALL; };
+  for (const r of normal) { if (plain.has(r)) { r.shape = 'rect'; continue; }
+    const sh = r.shape = pickWeighted(rng, GD.shapes), X = r.x, Y = r.y, X2 = r.x + r.w - 1, Y2 = r.y + r.h - 1;
+    const dir = d => r.doors.some(q => d === 'W' ? q.side === 'v' && q.x < r.x : d === 'E' ? q.side === 'v' && q.x > r.x : d === 'N' ? q.side === 'h' && q.y < r.y : q.side === 'h' && q.y > r.y);
+    const corner = (cx, cy, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) wallIn(cx < 0 ? X2 - i : X + i, cy < 0 ? Y2 - j : Y + j); };
+    if (sh === 'octagon') { const k = rint(rng, 2, 3); for (const [sx, sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) for (let j = 0; j < k; j++) for (let i = 0; i < k - j; i++) wallIn(sx > 0 ? X + i : X2 - i, sy > 0 ? Y + j : Y2 - j); }
+    else if (sh === 'notched') { const cs = [[1,1],[-1,1],[1,-1],[-1,-1]].sort(() => rng() - 0.5).slice(0, rint(rng, 1, 2)); for (const [sx, sy] of cs) corner(sx, sy, rint(rng, 3, 6), rint(rng, 2, 3)); }
+    else if (sh === 'L') { const [sx, sy] = [[1,1],[-1,1],[1,-1],[-1,-1]][rint(rng, 0, 3)]; corner(sx, sy, rint(rng, 5, 7), rint(rng, 3, 4)); }
+    else if (sh === 'plus') { const w = rint(rng, 4, 6), h = rint(rng, 2, 3); for (const [sx, sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) corner(sx, sy, w, h); }
+    else if (sh === 'pillars') { const px = [X + 3, X2 - 4], py = [Y + 2, Y2 - 3]; for (const a of px) for (const b of py) { wallIn(a, b); wallIn(a + 1, b); wallIn(a, b + 1); wallIn(a + 1, b + 1); } }
+    else if (sh === 'narrow') { const kx = rint(rng, 2, 4), ky = rint(rng, 1, 2);
+      if (!dir('W')) for (let y = Y; y <= Y2; y++) for (let i = 0; i < kx; i++) wallIn(X + i, y);
+      if (!dir('E')) for (let y = Y; y <= Y2; y++) for (let i = 0; i < kx; i++) wallIn(X2 - i, y);
+      if (!dir('N')) for (let x = X; x <= X2; x++) for (let j = 0; j < ky; j++) wallIn(x, Y + j);
+      if (!dir('S')) for (let x = X; x <= X2; x++) for (let j = 0; j < ky; j++) wallIn(x, Y2 - j); }
   }
-  // Doors on room perimeters
-  const ring = r => { const out = []; for (let x = r.x; x < r.x + r.w; x++) { out.push([x, r.y - 1, 'h'], [x, r.y + r.h, 'h']); } for (let y = r.y; y < r.y + r.h; y++) { out.push([r.x - 1, y, 'v'], [r.x + r.w, y, 'v']); } return out; };
-  const isWall = (x, y) => tiles[y * W + x] === T.WALL;
-  if (boss) {
-    const ents = ring(boss).filter(([x, y]) => tiles[y * W + x] === T.FLOOR);
-    if (ents.length !== 1) return null;
-    const [x, y, o] = ents[0];
-    if (o === 'h' ? !(isWall(x - 1, y) && isWall(x + 1, y)) : !(isWall(x, y - 1) && isWall(x, y + 1))) return null;
-    tiles[y * W + x] = T.LOCKED; boss.door = { x, y };
-  }
-  for (const r of normal) for (const [x, y, o] of ring(r)) {
-    if (tiles[y * W + x] !== T.FLOOR) continue;
-    const good = o === 'h' ? isWall(x - 1, y) && isWall(x + 1, y) : isWall(x, y - 1) && isWall(x, y + 1);
-    if (good && rng() < 0.55) tiles[y * W + x] = T.DOOR;
-  }
-  // BFS helper (doors passable; locked optional)
-  const bfs = (sx, sy, lockedOk) => {
-    const d = new Int16Array(W * H).fill(-1), q = [sy * W + sx]; d[q[0]] = 0;
-    for (let qi = 0; qi < q.length; qi++) { const c = q[qi], cx = c % W, cy = (c / W) | 0;
-      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = cx + dx, ny = cy + dy, n = ny * W + nx; const t = tiles[n];
-        if (d[n] >= 0 || t === T.WALL || t === T.VOID || (t === T.LOCKED && !lockedOk)) continue; d[n] = d[c] + 1; q.push(n); } }
-    return d;
-  };
-  let start;
-  if (boss) { const db = bfs(boss.cx, boss.cy, true); start = normal.slice().sort((a, b) => db[b.cy * W + b.cx] - db[a.cy * W + a.cx])[0]; }
-  else start = normal[0];
-  const ds = bfs(start.cx, start.cy, false);
-  if (normal.some(r => ds[r.cy * W + r.cx] < 0)) return null;
-  const byFar = normal.filter(r => r !== start).sort((a, b) => ds[b.cy * W + b.cx] - ds[a.cy * W + a.cx]);
-  const m = { kind:'dungeon', key: did + ':' + floor, dungeon: did, floor, w: W, h: H, tiles, theme: THEMES[D.theme], themeId: D.theme,
-              rooms, bossRoom: boss || null, start, entities: [], enemyDefs: [], lights: [], name: D.name };
-  const used = new Set();
+  const m = { kind:'dungeon', key: did + ':' + floor, dungeon: did, floor, w: W, h: H, tiles, theme: THEMES[D.theme], themeId: D.theme, grid:{ pw:PW, ph:PH, cols:COLS, rows:ROWS },
+              rooms, bossRoom: boss || null, start, entities: [], enemyDefs: [], lights: [], name: D.name, layout: DUNGEON_GRID.layout };
+  const used = new Set(), mark = (x, y) => used.add(x + ',' + y);
+  for (const r of rooms) for (const d of r.doors) {   // keep the floor clear in front of every doorway
+    const ins = d.side === 'v' ? (d.x < r.x ? [[r.x, d.y], [r.x + 1, d.y]] : [[r.x + r.w - 1, d.y], [r.x + r.w - 2, d.y]]) : (d.y < r.y ? [[d.x, r.y], [d.x, r.y + 1]] : [[d.x, r.y + r.h - 1], [d.x, r.y + r.h - 2]]);
+    for (const [x, y] of ins) mark(x, y); }
   const freeCell = (r, avoidCenter) => {
-    for (let k = 0; k < 40; k++) { const x = rint(rng, r.x + 1, r.x + r.w - 2), y = rint(rng, r.y + 1, r.y + r.h - 2);
-      if (used.has(x + ',' + y) || (avoidCenter && Math.abs(x - r.cx) < 2 && Math.abs(y - r.cy) < 2)) continue; used.add(x + ',' + y); return { x, y }; }
-    return null;
-  };
-  used.add(start.cx + ',' + start.cy); used.add(start.cx + ',' + (start.cy + 1));
-  // Stairs / exits / anchor
-  if (!final) { const sr = byFar[0]; tiles[sr.cy * W + sr.cx] = T.STAIRS_DOWN; used.add(sr.cx + ',' + sr.cy); m.stairsDown = { x: sr.cx, y: sr.cy }; }
-  if (floor > 0) { const sx = start.cx - 2, sy = start.cy; tiles[sy * W + sx] = T.STAIRS_UP; used.add(sx + ',' + sy); m.stairsUp = { x: sx, y: sy }; }
-  else if (D.exit !== false) { m.entities.push({ type:'portal', id:'exit', x:(start.cx - 2 + 0.5) * TS, y:(start.cy + 0.5) * TS, target:'world' }); used.add((start.cx - 2) + ',' + start.cy); }
-  if (D.anchors !== false) {
-    // Start-room anchor: 2 tiles east of centre (shifted per DUNGEONS[...].anchorShift), never directly in front of a doorway.
-    const shift = (D.anchorShift || {})[floor] || 0, isOpen = (x, y) => { const t = tiles[y * W + x]; return t !== T.WALL && t !== T.VOID; };
-    const blocksDoor = (x, y) => [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => { const nx = x + dx, ny = y + dy;
-      const onRing = (nx === start.x - 1 || nx === start.x + start.w || ny === start.y - 1 || ny === start.y + start.h); return onRing && isOpen(nx, ny); });
-    const cands = shift ? [[start.cx + 2 + shift, start.cy]] : [[start.cx + 2, start.cy], [start.cx + 2, start.cy - 1], [start.cx + 1, start.cy - 1], [start.cx - 1, start.cy - 1], [start.cx + 2, start.cy + 1]];
-    const pickA = cands.find(([x, y]) => x > start.x && x < start.x + start.w - 1 && y > start.y && y < start.y + start.h - 1 && !blocksDoor(x, y) && (shift || !used.has(x + ',' + y))) || cands[0];
-    m.entities.push({ type:'anchor', id:'anchor', x:(pickA[0] + 0.5) * TS, y:(pickA[1] + 0.5) * TS }); used.add(pickA[0] + ',' + pickA[1]); }
-  // Chests
-  let ci = 0;
-  const chest = (r, contents) => { const c = freeCell(r, true); if (c) m.entities.push({ type:'chest', id:'c' + (ci++), x:(c.x + 0.5) * TS, y:(c.y + 0.5) * TS, contents }); return !!c; };
-  const pool = byFar.slice(final && boss ? 1 : 0);
-  if (hasBoss) chest(byFar[0], { item:'bosskey', tag: did });
+    for (let k = 0; k < 60; k++) { const x = rint(rng, r.x + 1, r.x + r.w - 2), y = rint(rng, r.y + 1, r.y + r.h - 2);
+      if (used.has(x + ',' + y) || tiles[y * W + x] !== T.FLOOR || (avoidCenter && Math.abs(x - r.cx) < 2 && Math.abs(y - r.cy) < 2)) continue; mark(x, y); return { x, y }; }
+    return null; };
+  mark(start.cx, start.cy); mark(start.cx, start.cy + 1);
+  // stairs, exit and Anchors
+  if (!final) { tiles[goal.cy * W + goal.cx] = T.STAIRS_DOWN; mark(goal.cx, goal.cy); mark(goal.cx, goal.cy + 1); m.stairsDown = { x: goal.cx, y: goal.cy }; }
+  if (floor > 0) { const sx = start.cx - 2, sy = start.cy; tiles[sy * W + sx] = T.STAIRS_UP; mark(sx, sy); m.stairsUp = { x: sx, y: sy }; }
+  else if (D.exit !== false) { m.entities.push({ type:'portal', id:'exit', x:(start.cx - 2 + 0.5) * TS, y:(start.cy + 0.5) * TS, target:'world' }); mark(start.cx - 2, start.cy); }
+  if (D.anchors !== false) { m.entities.push({ type:'anchor', id:'anchor', x:(start.cx + 2.5) * TS, y:(start.cy - 0.5) * TS }); mark(start.cx + 2, start.cy - 1); mark(start.cx + 2, start.cy); }
+  // chests — at most one per room (v0.12.0): a Small Key before each iron door, the Seal-Key past the last one, the trinkets,
+  // the dungeon's set treasure, then a 30% chance of loot in each room still without a chest
+  let ci = 0; const hasChest = new Set();
+  const chest = (r, contents) => { if (!r || hasChest.has(r)) return false; const c = freeCell(r, true); if (c) { m.entities.push({ type:'chest', id:'c' + (ci++), x:(c.x + 0.5) * TS, y:(c.y + 0.5) * TS, contents }); hasChest.add(r); } return !!c; };
+  keyRooms.forEach(r => chest(r, { item:'smallkey', tag: did }));
+  if (hasBoss) chest(sealRoom, { item:'bosskey', tag: did });
+  trinketPlan.forEach(t => chest(t.room, { item: t.item }));
+  const pool = normal.filter(r => r !== start).sort((a, b) => b.depth - a.depth);
   const tr = D.treasure.filter(t => t.floor === floor);
-  tr.forEach((t, i) => chest(pool[(i * 3 + 1) % pool.length], { item: t.item }));
-  for (const r of normal) if (r !== start && rng() < 0.3) { let tot = 0; CHEST_LOOT.forEach(l => tot += l.w); let x = rng() * tot, L = CHEST_LOOT[0]; for (const l of CHEST_LOOT) { x -= l.w; if (x <= 0) { L = l; break; } }
+  tr.forEach((t, i) => { const r = [...pool.slice((i * 3 + 1) % pool.length), ...pool].find(q => !hasChest.has(q)) || (hasChest.has(start) ? null : start); chest(r, { item: t.item }); });
+  for (const r of normal) if (r !== start && !hasChest.has(r) && rng() < 0.3) { let tot = 0; CHEST_LOOT.forEach(l => tot += l.w); let x = rng() * tot, L = CHEST_LOOT[0]; for (const l of CHEST_LOOT) { x -= l.w; if (x <= 0) { L = l; break; } }
     const ct = L.gold ? { gold: rint(rng, L.gold[0], L.gold[1]) } : { item: L.item }; chest(r, ct.gold && D.gold === false ? { item:'potion' } : ct); }
-  // Enemies
+  // enemies
   let ei = 0;
   for (const r of normal) {
     if (r === start) continue;
-    const n = clamp(Math.round(r.w * r.h / 18 * D.density * (0.7 + rng() * 0.6)), 1, 6);
+    const n = clamp(Math.round(r.w * r.h / GD.area * D.density * (0.7 + rng() * 0.6)), 1, 6);
     for (let k = 0; k < n; k++) { const c = freeCell(r, false); if (!c) continue; m.enemyDefs.push({ id:'e' + (ei++), type: pickWeighted(rng, D.enemies), x:(c.x + 0.5) * TS, y:(c.y + 0.5) * TS, room: rooms.indexOf(r) }); }
   }
   if (hasBoss) m.enemyDefs.push({ id:'boss', type: D.boss, x:(boss.cx + 0.5) * TS, y:(boss.cy + 0.5) * TS, boss:true });
-  // Torches: on the top wall of each room
-  for (const r of rooms) { const tx = r.cx; if (tiles[(r.y - 1) * W + tx] === T.WALL) m.lights.push({ x:(tx + 0.5) * TS, y:(r.y - 1) * TS + 22, r: r.boss ? 220 : 160, torch:true });
-    if (r.w > 8) { for (const tx2 of [r.x + 1, r.x + r.w - 2]) if (tiles[(r.y - 1) * W + tx2] === T.WALL) m.lights.push({ x:(tx2 + 0.5) * TS, y:(r.y - 1) * TS + 22, r:130, torch:true }); } }
+  // torches on each room's back (top) wall, clear of its doorway
+  for (const r of rooms) for (const tx of [r.x + 2, r.x + r.w - 3, ...(r.boss ? [r.cx - 3, r.cx + 3] : [])]) { let ty = r.y; while (ty < r.y + r.h && tiles[ty * W + tx] !== T.FLOOR) ty++;   // on the back wall above that column's first floor
+    if (ty < r.y + r.h && tiles[(ty - 1) * W + tx] === T.WALL) m.lights.push({ x:(tx + 0.5) * TS, y:(ty - 1) * TS + 22, r: r.boss ? 220 : 170, torch:true }); }
   m.spawn = { x:(start.cx + 0.5) * TS, y:(start.cy + 1 + 0.5) * TS };
-  // Mini-boss: the largest room that holds no stairs, key or start. Deterministic, consumes no rng.
+  // lesser master: the deepest room that holds no stairs, keys, start or antechamber. Deterministic.
   const MB = D.miniboss;
   if (MB && MB.floor === floor) {
-    const skip = new Set([start, final ? byFar[0] : null, !final ? byFar[0] : null, near]);
-    const cand = normal.filter(r => !skip.has(r)).sort((a, b) => b.w * b.h - a.w * a.h || rooms.indexOf(a) - rooms.indexOf(b))[0];
+    const skip = new Set([start, goal, near, sealRoom, ...keyRooms]);
+    const cand = normal.filter(r => !skip.has(r)).sort((a, b) => b.depth - a.depth || rooms.indexOf(a) - rooms.indexOf(b))[0];
     if (cand) { const ri = rooms.indexOf(cand); m.enemyDefs = m.enemyDefs.filter(d => d.room !== ri);
       m.enemyDefs.push({ id:'mini', type: MB.type, x:(cand.cx + 0.5) * TS, y:(cand.cy + 0.5) * TS, room: ri, mini:true }); m.miniRoom = ri; }
   }
-  // Antechamber anchor: the room the boss corridor leaves from. Deterministic, consumes no rng.
+  // antechamber Anchor: in the room before the master's door, near that door
   if (hasBoss && D.anchors !== false) {
     if (near === start) m.bossAnchor = m.entities.find(e => e.type === 'anchor');
-    else {
-      const d = boss.door, cells = [];
-      for (let y = near.y + 1; y <= near.y + near.h - 2; y++) for (let x = near.x + 1; x <= near.x + near.w - 2; x++) if (!used.has(x + ',' + y) && !used.has(x + ',' + (y + 1))) cells.push({ x, y, d: Math.abs(x - d.x) + Math.abs(y - d.y) });
+    else { const d = boss.door, cells = [];
+      for (let y = near.y + 1; y <= near.y + near.h - 3; y++) for (let x = near.x + 1; x <= near.x + near.w - 2; x++) if (!used.has(x + ',' + y) && !used.has(x + ',' + (y + 1)) && tiles[y * W + x] === T.FLOOR && tiles[(y + 1) * W + x] === T.FLOOR) cells.push({ x, y, d: Math.abs(Math.abs(x - d.x) + Math.abs(y - d.y) - 3) });
       cells.sort((a, b) => a.d - b.d || a.y - b.y || a.x - b.x);
-      if (cells.length) { const c = cells[0]; used.add(c.x + ',' + c.y); const a = { type:'anchor', id:'anchor_boss', x:(c.x + 0.5) * TS, y:(c.y + 0.5) * TS }; m.entities.push(a); m.bossAnchor = a; }
-    }
+      if (cells.length) { const c = cells[0]; mark(c.x, c.y); const a = { type:'anchor', id:'anchor_boss', x:(c.x + 0.5) * TS, y:(c.y + 0.5) * TS }; m.entities.push(a); m.bossAnchor = a; } }
   }
-  if (D.puzzle) addDungeonPuzzle(m, D, did, floor, byFar[0], used);   // its own random stream: layouts are unchanged
+  m.goalRoom = goal; m.sealRoom = sealRoom;
+  if (D.puzzle) addDungeonPuzzle(m, D, did, floor, hasBoss ? sealRoom : goal, used);
   return m;
 }
 
@@ -1473,6 +1548,9 @@ function buildMap(key) {
   else { const [did, f] = key.split(':'); m = genDungeon(did, +f); }
   // apply persistent state
   const ms = msFor(key);
+  if (m.kind === 'dungeon' && !m.arena && ms.layout !== m.layout) {   // v0.11.0: a save from the old corridor layout — its doors, chests and fog belong to another map
+    const keep = ms.solved && false; ms.doors = {}; ms.opened = {}; ms.taken = {}; ms.solved = keep; ms.layout = m.layout; if (G.floorSeen) delete G.floorSeen[key]; }
+  if (m.kind === 'dungeon' && G.flags.anchors) for (const e of m.entities) if (e.type === 'anchor') { const rec = G.flags.anchors[key + '#' + e.id]; if (rec) { rec.x = e.x; rec.y = e.y; } }
   for (const k in ms.doors) { const [x, y] = k.split(',').map(Number); m.tiles[y * m.w + x] = T.DOOR_OPEN; }
   m.entities.forEach(e => { if (e.type === 'chest') e.opened = !!ms.opened[e.id]; });
   if (m.kind === 'dungeon') placeQuestItems(m); else if (m.kind === 'world') placeWorldQuestItems(m);
@@ -1487,9 +1565,11 @@ function buildMap(key) {
 function chestLocked(e) { const m = G.map; if (m.kind !== 'dungeon' || e.opened || !CHEST_LOCK.enabled) return false;
   const r = e.room !== undefined ? e.room : (e.room = roomIndexAt(m, e.x, e.y)); if (r < 0) return false;
   return G.enemies.some(x => !x.dead && x.room === r && x.def.ai !== 'dummy'); }
-function roomIndexAt(m, px, py) {
-  if (!m.rooms) return -1; const tx = Math.floor(px / TS), ty = Math.floor(py / TS);
-  for (let i = 0; i < m.rooms.length; i++) { const r = m.rooms[i]; if (tx >= r.x - 1 && tx <= r.x + r.w && ty >= r.y - 1 && ty <= r.y + r.h) return i; }
+function roomIndexAt(m, px, py, prefer) {
+  if (!m.rooms) return -1; const tx = Math.floor(px / TS), ty = Math.floor(py / TS), inRing = r => tx >= r.x - 1 && tx <= r.x + r.w && ty >= r.y - 1 && ty <= r.y + r.h;
+  for (let i = 0; i < m.rooms.length; i++) { const r = m.rooms[i]; if (tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h) return i; }   // inside a room
+  if (prefer !== undefined && prefer >= 0 && m.rooms[prefer] && inRing(m.rooms[prefer])) return prefer;   // a shared doorway belongs to the room you came from
+  for (let i = 0; i < m.rooms.length; i++) if (inRing(m.rooms[i])) return i;
   return -1;
 }
 
@@ -1528,7 +1608,8 @@ function updateFlow() {
   const sx = Math.floor(p.x / TS), sy = Math.floor(p.y / TS);
   if (G.flow && G.flow.sx === sx && G.flow.sy === sy) return;
   const d = new Int16Array(m.w * m.h).fill(32767), q = [sy * W + sx]; d[q[0]] = 0;
-  for (let qi = 0; qi < q.length; qi++) { const c = q[qi], cx = c % W, cy = (c / W) | 0; if (d[c] > 40) continue;
+  const R = m.kind === 'world' ? FLOW_RADIUS.world : FLOW_RADIUS.dungeon;   // v0.12.0: the open world needs longer paths (round plateaus, up their stairs)
+  for (let qi = 0; qi < q.length; qi++) { const c = q[qi], cx = c % W, cy = (c / W) | 0; if (d[c] > R) continue;
     for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= m.h) continue; const n = ny * W + nx;
       if (d[n] !== 32767 || TILE_DEF[m.tiles[n]].solid) continue; d[n] = d[c] + 1; q.push(n); } }
   G.flow = { sx, sy, d };
@@ -2315,13 +2396,48 @@ function shade(hex, amt) { // amt -1..1
   return `rgb(${r | 0},${g | 0},${b | 0})`;
 }
 const isWallT = q => q === T.WALL || q === T.VOID;
-const DOORISH = new Set([T.DOOR, T.DOOR_OPEN, T.LOCKED, T.SEALED]);
+const DOORISH = new Set([T.DOOR, T.DOOR_OPEN, T.LOCKED, T.SEALED, T.KEYDOOR]);
 
+// v0.12.0 box walls (grid dungeons): walls lie flat in their own footprint and show the face that looks into the room on
+// every side — the back wall deepest, the side walls slanting in, the front wall shallowest — so the floor sits in the middle
+// of a box and no wall hides any of it. Faces meet at mitred corners. Depths per facing: WALL_BOX.
+function drawBoxWall(m, x, y, c, px, py, h) {
+  const th = m.theme, B = WALL_BOX, fl = (xx, yy) => { const t = tileAt(m, xx, yy); return t !== T.WALL && t !== T.VOID && !TILE_DEF[t].tall; };
+  const x0 = px, y0 = py, x1 = px + TS, y1 = py + TS, F = { S: fl(x, y + 1), N: fl(x, y - 1), E: fl(x + 1, y), W: fl(x - 1, y) };
+  let any = F.S || F.N || F.E || F.W; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (fl(x + dx, y + dy)) any = true;
+  const inRoom = !any && m.rooms && m.rooms.some(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);   // solid rock that shapes a room: wall top, not the void
+  c.fillStyle = any || inRoom ? shade(th.wallTop, B.cap + h * 0.04) : th.deep; c.fillRect(x0, y0, TS, TS);
+  if (inRoom) { c.fillStyle = 'rgba(0,0,0,0.12)'; c.fillRect(x0 + 3 + h * 10, y0 + 5, 8, 2); c.fillRect(x0 + 14, y0 + 18 + h * 6, 10, 2); }
+  if (!any) return;
+  const poly = (pts, col, lines) => { c.save(); c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) c.lineTo(p[0], p[1]); c.closePath(); c.fillStyle = col; c.fill(); c.clip();
+    if (lines) { c.strokeStyle = th.line; c.globalAlpha = 0.5; c.lineWidth = 1; c.beginPath(); lines(); c.stroke(); c.globalAlpha = 1; } c.restore(); };
+  const dS = B.back, dN = B.front, dE = B.side, dW = B.side, faceCol = d => d === 'S' ? th.wallFace : d === 'N' ? shade(th.wallFace, -0.38) : shade(th.wallFace, -0.18);
+  const hz = (ya, yb) => () => { for (let yy = ya; yy < yb; yy += 6) { c.moveTo(x0, yy + 0.5); c.lineTo(x1, yy + 0.5); } for (let yy = ya, i = 0; yy < yb; yy += 6, i++) for (let xx = x0 + ((y + i) % 2) * 8; xx < x1; xx += 16) { c.moveTo(xx + 0.5, yy); c.lineTo(xx + 0.5, yy + 6); } };
+  const vt = (xa, xb) => () => { for (let xx = xa; xx < xb; xx += 6) { c.moveTo(xx + 0.5, y0); c.lineTo(xx + 0.5, y1); } };
+  if (F.S) poly([[x0, y1], [x1, y1], [x1 - (F.E ? dE : 0), y1 - dS], [x0 + (F.W ? dW : 0), y1 - dS]], faceCol('S'), hz(y1 - dS, y1));
+  if (F.N) poly([[x0, y0], [x1, y0], [x1 - (F.E ? dE : 0), y0 + dN], [x0 + (F.W ? dW : 0), y0 + dN]], faceCol('N'), hz(y0, y0 + dN));
+  if (F.E) poly([[x1, y0], [x1, y1], [x1 - dE, y1 - (F.S ? dS : 0)], [x1 - dE, y0 + (F.N ? dN : 0)]], faceCol('E'), vt(x1 - dE, x1));
+  if (F.W) poly([[x0, y0], [x0, y1], [x0 + dW, y1 - (F.S ? dS : 0)], [x0 + dW, y0 + (F.N ? dN : 0)]], faceCol('W'), vt(x0, x0 + dW));
+  // a room's outer corners: floor only diagonally — two faces meet on a diagonal inside this tile
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    if (!fl(x + sx, y + sy) || fl(x + sx, y) || fl(x, y + sy)) continue;
+    const Px = sx > 0 ? x1 : x0, Py = sy > 0 ? y1 : y0, dv = sy > 0 ? dS : dN, dh = sx > 0 ? dE : dW, Qx = Px - sx * dh, Qy = Py - sy * dv;
+    poly([[Px, Py], [Px, Qy], [Qx, Qy]], faceCol(sy > 0 ? 'S' : 'N'), sy > 0 ? hz(Math.min(Py, Qy), Math.max(Py, Qy)) : null);
+    poly([[Px, Py], [Qx, Qy], [Qx, Py]], faceCol(sx > 0 ? 'E' : 'W'), vt(Math.min(Px, Qx), Math.max(Px, Qx)));
+  }
+  // the lip where each face meets the top of the wall
+  c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 1.5; c.beginPath();
+  if (F.S) { c.moveTo(x0 + (F.W ? dW : 0), y1 - dS + 0.5); c.lineTo(x1 - (F.E ? dE : 0), y1 - dS + 0.5); }
+  if (F.E) { c.moveTo(x1 - dE + 0.5, y0 + (F.N ? dN : 0)); c.lineTo(x1 - dE + 0.5, y1 - (F.S ? dS : 0)); }
+  if (F.W) { c.moveTo(x0 + dW - 0.5, y0 + (F.N ? dN : 0)); c.lineTo(x0 + dW - 0.5, y1 - (F.S ? dS : 0)); }
+  if (F.N) { c.moveTo(x0 + (F.W ? dW : 0), y0 + dN - 0.5); c.lineTo(x1 - (F.E ? dE : 0), y0 + dN - 0.5); }
+  c.stroke(); c.lineWidth = 1;
+}
 function drawGround(m, x, y, c, px, py) {
   const th = m.theme, t = tileAt(m, x, y), h = cellHash(x, y);
   if (m.kind === 'world') return drawWorldGround(m, c, x, y, t, px, py, h);
   const isW = (xx, yy) => isWallT(tileAt(m, xx, yy));
-  if (t === T.WALL) { c.fillStyle = th.deep; c.fillRect(px, py, TS, TS); return; }
+  if (t === T.WALL) { if (m.layout) drawBoxWall(m, x, y, c, px, py, h); else { c.fillStyle = th.deep; c.fillRect(px, py, TS, TS); } return; }
   c.fillStyle = h < 0.5 ? th.floor : th.floor2; c.fillRect(px, py, TS, TS);
   if (th.planks) { // boards running east–west, with staggered joints
     c.strokeStyle = th.plankLine || th.line; c.globalAlpha = 0.55; c.lineWidth = 1; c.beginPath();
@@ -2339,6 +2455,9 @@ function drawGround(m, x, y, c, px, py) {
   if (h < 0.1 && !th.planks) { c.fillStyle = th.accent; c.globalAlpha = 0.12; c.fillRect(px + 10 + h * 80, py + 12, 3, 3); c.globalAlpha = 1; }
   // contact shadow along the foot of walls to the north, and a softer one to the west
   if (isW(x, y - 1)) { const g = c.createLinearGradient(0, py, 0, py + 14); g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(px, py, TS, 14); }
+  if (m.layout) {   // v0.12.0 box rooms: a soft shadow along the foot of every wall face
+    const S = WALL_BOX.shadow, sh = (gx0, gy0, gx1, gy1, rx, ry, w, h) => { const g = c.createLinearGradient(gx0, gy0, gx1, gy1); g.addColorStop(0, `rgba(0,0,0,${S})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(rx, ry, w, h); };
+    if (isW(x + 1, y)) sh(px + TS, 0, px + TS - 8, 0, px + TS - 8, py, 8, TS); if (isW(x, y + 1)) sh(0, py + TS, 0, py + TS - 6, px, py + TS - 6, TS, 6); }
   if (isW(x - 1, y)) { const g = c.createLinearGradient(px, 0, px + 8, 0); g.addColorStop(0, 'rgba(0,0,0,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(px, py, 8, TS); }
   if (t === T.STAIRS_DOWN) { for (let i = 0; i < 5; i++) { c.fillStyle = `rgba(0,0,0,${0.25 + i * 0.14})`; c.fillRect(px + 3 + i * 2, py + 3 + i * 5, TS - 6 - i * 4, 6); } c.strokeStyle = th.accent; c.globalAlpha = 0.5; c.strokeRect(px + 2.5, py + 2.5, TS - 5, TS - 5); c.globalAlpha = 1; }
   else if (t === T.STAIRS_UP) { for (let i = 0; i < 5; i++) { c.fillStyle = shade(th.wallTop, 0.25 - i * 0.08); c.fillRect(px + 3, py + 3 + i * 5.5, TS - 6, 5); } c.strokeStyle = th.accent; c.globalAlpha = 0.5; c.strokeRect(px + 2.5, py + 2.5, TS - 5, TS - 5); c.globalAlpha = 1; }
@@ -2366,6 +2485,7 @@ function drawTallTile(m, x, y, c, px, py, rowHas, ry) {
   const top = (y0, y1) => { const hh = y1 - y0; c.fillStyle = th.wallTop; c.fillRect(px, py + y0, TS, hh); c.fillStyle = shade(th.wallTop, 0.06 + h * 0.06); c.fillRect(px + 2, py + y0 + 2, TS - 4, Math.max(0, hh - 4));
     if (!isW(x, y - 1)) { c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(px, py + y0, TS, 2); c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(px, py + y0 - 2, TS, 2); }
     if (!isW(x - 1, y)) { c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(px, py + y0, 2, hh); } if (!isW(x + 1, y)) { c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(px + TS - 2, py + y0, 2, hh); } };
+  if (t === T.WALL && m.layout) return;   // v0.12.0: box walls lie flat (drawBoxWall)
   if (t === T.WALL) {
     let edge = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!isW(x + dx, y + dy)) edge = true;
     if (!edge) return;
@@ -2374,7 +2494,7 @@ function drawTallTile(m, x, y, c, px, py, rowHas, ry) {
   }
   if (DOORISH.has(t)) {
     const horiz = isW(x - 1, y) && isW(x + 1, y); // door set in an east–west wall: you walk through it north–south
-    const wood = t === T.LOCKED ? '#4a3020' : t === T.SEALED ? '#1a0f26' : '#6b4524';
+    const wood = t === T.LOCKED ? '#4a3020' : t === T.SEALED ? '#1a0f26' : t === T.KEYDOOR ? '#3c3f4a' : '#6b4524';
     if (horiz) {
       // drawn inside its own footprint (like a compressed wall): lintel and posts on top, the door leaf on the face
       const o = WALL_H, py0 = py + o;
@@ -2385,6 +2505,7 @@ function drawTallTile(m, x, y, c, px, py, rowHas, ry) {
         c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(px + 5, py0 + 6, TS - 10, 3);
         if (t === T.DOOR) { c.fillStyle = '#c9a050'; c.fillRect(px + 21, py + TS + 6, 3, 3); }
         if (t === T.LOCKED) { c.strokeStyle = '#ffd36a'; c.lineWidth = 2; c.strokeRect(px + 7, py0 + 9, TS - 14, TS - 12); c.lineWidth = 1; c.fillStyle = '#ffd36a'; c.beginPath(); c.arc(px + 16, py + TS + 4, 3.5, 0, 7); c.fill(); c.fillRect(px + 14.5, py + TS + 5, 3, 7); }
+        if (t === T.KEYDOOR) { c.strokeStyle = '#9aa2b0'; c.lineWidth = 2; c.strokeRect(px + 7, py0 + 9, TS - 14, TS - 12); c.lineWidth = 1; c.fillStyle = '#c8d0dc'; c.beginPath(); c.arc(px + 16, py + TS + 4, 3, 0, 7); c.fill(); c.fillRect(px + 15, py + TS + 5, 2, 6); }
         if (t === T.SEALED) { c.strokeStyle = th.accent; c.globalAlpha = 0.8; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(px + 6, py0 + 9 + i * 6); c.lineTo(px + 26, py0 + 12 + i * 5); } c.stroke(); c.globalAlpha = 1; } }
     } else {
       // door in a north–south wall: seen edge-on from above
@@ -2392,6 +2513,7 @@ function drawTallTile(m, x, y, c, px, py, rowHas, ry) {
       else { c.fillStyle = shade(wood, 0.15); c.fillRect(px + 8, py, 16, TS); c.fillStyle = wood; c.fillRect(px + 8, py + TS, 16, WALL_H);
         c.strokeStyle = 'rgba(0,0,0,0.4)'; c.beginPath(); for (let i = 1; i < 6; i++) { c.moveTo(px + 8, py + i * 6); c.lineTo(px + 24, py + i * 6); } c.stroke();
         if (t === T.LOCKED) { c.fillStyle = '#ffd36a'; c.fillRect(px + 14, py + 10, 4, 12); }
+        if (t === T.KEYDOOR) { c.fillStyle = '#c8d0dc'; c.fillRect(px + 14, py + 10, 4, 12); c.fillStyle = '#6a7080'; for (let i = 0; i < 3; i++) c.fillRect(px + 8, py + 3 + i * 10, 16, 2); }
         if (t === T.SEALED) { c.fillStyle = hexA(th.accent, 0.6); c.fillRect(px + 10, py + 2, 12, TS + WALL_H - 4); } }
     }
     mark(); return;
@@ -2684,6 +2806,9 @@ function drawIcon(c, icon, color, x, y, s) {
     case 'ingot': c.fillStyle = shade(color, -0.25); c.beginPath(); c.moveTo(-13, 6); c.lineTo(13, 6); c.lineTo(9, -4); c.lineTo(-9, -4); c.closePath(); c.fill();
       c.fillStyle = color; c.beginPath(); c.moveTo(-9, -4); c.lineTo(9, -4); c.lineTo(6, -9); c.lineTo(-6, -9); c.closePath(); c.fill(); c.fillStyle = 'rgba(255,255,255,0.4)'; c.fillRect(-5, -8, 6, 1.5); break;
     case 'armor': c.fillStyle = color; c.beginPath(); c.moveTo(-13, -10); c.lineTo(-6, -14); c.lineTo(0, -10); c.lineTo(6, -14); c.lineTo(13, -10); c.lineTo(10, -2); c.lineTo(9, 14); c.lineTo(-9, 14); c.lineTo(-10, -2); c.closePath(); c.fill(); c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -10); c.lineTo(0, 14); c.stroke(); break;
+    case 'trinket': c.strokeStyle = '#c9a050'; c.lineWidth = 2; c.beginPath(); c.moveTo(-9, -13); c.quadraticCurveTo(0, -4, 9, -13); c.stroke();
+      c.fillStyle = '#c9a050'; c.beginPath(); c.arc(0, 3, 10, 0, 7); c.fill(); c.fillStyle = color; c.beginPath(); c.arc(0, 3, 6.5, 0, 7); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.arc(-2, 1, 2.2, 0, 7); c.fill(); c.lineWidth = 1; break;
     case 'key': c.strokeStyle = color; c.lineWidth = 4; c.beginPath(); c.arc(-6, -6, 6, 0, 7); c.moveTo(-2, -2); c.lineTo(12, 12); c.moveTo(7, 7); c.lineTo(10, 4); c.moveTo(10, 10); c.lineTo(13, 7); c.stroke(); break;
     case 'orb': drawOrb(c, 0, 0, 8, G.time, false); break;
     case 'shard': c.fillStyle = color; c.beginPath(); c.moveTo(0, -15); c.lineTo(8, -2); c.lineTo(3, 15); c.lineTo(-6, 6); c.lineTo(-8, -4); c.closePath(); c.fill(); c.fillStyle = 'rgba(255,255,255,0.45)'; c.beginPath(); c.moveTo(0, -15); c.lineTo(-8, -4); c.lineTo(-2, -2); c.fill(); break;
@@ -2726,7 +2851,8 @@ function drawEntity(c, e, t) {
       c.fillStyle = on ? 'rgba(255,211,106,0.9)' : 'rgba(150,120,210,0.85)'; c.beginPath(); c.moveTo(0, -11); c.lineTo(7, 0); c.lineTo(0, 11); c.lineTo(-7, 0); c.closePath(); c.fill();
       c.fillStyle = on ? 'rgba(255,245,210,0.6)' : 'rgba(220,205,255,0.35)'; c.beginPath(); c.moveTo(0, -11); c.lineTo(-7, 0); c.lineTo(-1, 0); c.closePath(); c.fill(); c.restore();
       drawIcon(c, 'hourglass', on ? '#ffd36a' : '#6a5a8a', e.x, e.y + 3, 9); break; }
-    case 'npc': { const N = NPCS[e.npc]; const fa = Math.atan2(G.player.y - e.y, G.player.x - e.x); drawHumanoid(c, e.x, e.y, { scale:N.scale || 1, robe:N.robe, skin:N.skin, hair:N.hair, hat:N.hat, face: dist(e.x, e.y, G.player.x, G.player.y) < 120 ? fa : e.moving ? e.faceA : Math.PI / 2, walk: e.moving ? e.walk : 0 });
+    case 'npc': { const N = NPCS[e.npc]; if (N.pack) { c.fillStyle = '#7a5a34'; c.fillRect(e.x - 14, e.y - 27, 28, 21); c.fillStyle = '#5a3e22'; c.fillRect(e.x - 14, e.y - 27, 28, 4); c.fillStyle = '#c8a870'; c.fillRect(e.x - 16, e.y - 18, 4, 9); c.fillRect(e.x + 12, e.y - 18, 4, 9); c.strokeStyle = '#3a2814'; c.strokeRect(e.x - 13.5, e.y - 26.5, 27, 20); }   // a peddler's pack behind him
+      const fa = Math.atan2(G.player.y - e.y, G.player.x - e.x); drawHumanoid(c, e.x, e.y, { scale:N.scale || 1, robe:N.robe, skin:N.skin, hair:N.hair, hat:N.hat, face: dist(e.x, e.y, G.player.x, G.player.y) < 120 ? fa : e.moving ? e.faceA : Math.PI / 2, walk: e.moving ? e.walk : 0 });
       if (N.carpenter) { c.fillStyle = '#c8a870'; c.fillRect(e.x - 6, e.y - 2, 12, 9); c.strokeStyle = '#6a4a2a'; c.strokeRect(e.x - 6, e.y - 2, 12, 9); } // apron
       const mk = questMarker(e.npc); if (mk) { const by = e.y - 44 * (N.scale || 1) + Math.sin(t * 4) * 2.5; c.fillStyle = 'rgba(10,8,16,0.8)'; c.beginPath(); c.arc(e.x, by - 6, 9, 0, 7); c.fill(); textC(c, mk, e.x, by, 16, mk === '?' ? '#7dffb0' : '#ffd36a', true); } break; }
     case 'furniture': case 'trophy': case 'store': case 'whetstone': case 'dummysign': drawFurniture(c, e, t); break;
@@ -2818,7 +2944,7 @@ function drawFurniture(c, e, t) {
 // Walls with open ground to their north stand full height in front of the floor behind them. They are drawn every frame,
 // row by row with the actors, and turn see-through around the player (FADE_WALL) so you can always see yourself.
 function fadeWallRows(m) {
-  if (m.fadeRows) return m.fadeRows;
+  if (m.fadeRows) return m.fadeRows; if (m.layout) return (m.fadeRows = {});
   const rows = {}, isW = (x, y) => isWallT(tileAt(m, x, y));
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (tileAt(m, x, y) === T.WALL && !isW(x, y - 1)) (rows[y] || (rows[y] = [])).push(x);
   return (m.fadeRows = rows);
@@ -2829,9 +2955,14 @@ function drawFadeWalls(c, m, k, x0, x1, p) {
   for (const x of row) {
     if (x < x0 - 1 || x > x1 + 1) continue;
     const px = x * TS, py = k * TS - WALL_H, h = cellHash(x, k);
-    const dx = Math.abs(p.x - (px + TS / 2)), dy = k * TS - p.y;   // dy > 0: the player is above (behind) this wall
-    const near = dy > -F.below && dy < F.above && dx < F.side ? 1 - Math.max(0, dx - F.side * 0.5) / (F.side * 0.5) : 0;
-    c.globalAlpha = 1 - (1 - F.alpha) * clamp(near, 0, 1);
+    if (k * TS > p.y - 4) {   // in front of you: the dollhouse cut — a low sectioned frame instead of a full wall
+      const C = DOLLHOUSE.cut, ty = k * TS - C;
+      c.fillStyle = shade(th.wallTop, DOLLHOUSE.section); c.fillRect(px, ty, TS, TS); c.fillStyle = shade(th.wallTop, DOLLHOUSE.section - 0.1 - h * 0.05); c.fillRect(px, ty + 4, TS, TS - 8);
+      c.strokeStyle = 'rgba(255,255,255,0.05)'; c.beginPath(); for (let i = -TS; i < TS; i += 8) { c.moveTo(px + Math.max(0, i), ty + 4 + Math.max(0, -i)); c.lineTo(px + Math.min(TS, i + TS - 8), ty + 4 + Math.min(TS - 8, TS - 8 - i)); } c.stroke();
+      c.fillStyle = DOLLHOUSE.edge; c.fillRect(px, ty, TS, 2); c.fillRect(px, ty + TS - 3, TS, 1);
+      if (!isW(x - 1, k)) { c.fillStyle = DOLLHOUSE.edge; c.fillRect(px, ty, 2, TS); } if (!isW(x + 1, k)) { c.fillStyle = DOLLHOUSE.edge; c.fillRect(px + TS - 2, ty, 2, TS); }
+      c.fillStyle = th.wallFace; c.fillRect(px, ty + TS, TS, C); c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(px, ty + TS + C - 2, TS, 2);
+      continue; }
     c.fillStyle = th.wallTop; c.fillRect(px, py, TS, TS); c.fillStyle = shade(th.wallTop, 0.06 + h * 0.06); c.fillRect(px + 2, py + 2, TS - 4, TS - 4);
     c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(px, py, TS, 2);
     if (!isW(x - 1, k)) { c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(px, py, 2, TS); } if (!isW(x + 1, k)) { c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(px + TS - 2, py, 2, TS); }
@@ -2856,29 +2987,59 @@ function hasItem(id, tag) { return !!findItem(id, tag) || G.equip.weapon === id 
 // v0.10.0 potion cap: you carry at most POTION_CAP.max of each draught. The rest goes to the Storage Room, or is lost without one.
 function capOf(id) { return POTION_CAP.items.includes(id) ? POTION_CAP.max : Infinity; }
 function countOf(id) { const s = findItem(id); return s ? s.n : 0; }
-function sendToStorage(id, n) {
-  const H = G.flags.home || {}; if (!H.storage) { toast(`You can carry only ${POTION_CAP.max} ${ITEMS[id].name}s. ${n} lost — build a Storage Room to keep extras.`); return 0; }
-  const S = homeStore('storage'), same = S.find(x => x.id === id);
-  if (same) same.n += n; else if (S.length < HOUSE.stores.storage.cap) S.push({ id, n }); else { toast(`Your Storage Room is full. ${n} ${ITEMS[id].name} lost.`); return 0; }
-  toast(`${n} ${ITEMS[id].name}${n > 1 ? 's' : ''} sent to your Storage Room.`); return n; }
+// v0.11.0: at the cap you simply can't take more. Anything handed to you past it (a chest, a reward) is left on the ground beside you.
+function leaveOnGround(id, n, x, y) { const p = G.player; x = x !== undefined ? x : p.x; y = y !== undefined ? y : p.y;
+  for (let k = 0; k < n; k++) G.map.entities.push({ type:'item', item:id, x:x + (k - (n - 1) / 2) * 14, y:y + 18 });
+  toast(`You can carry only ${POTION_CAP.max} ${ITEMS[id].name}s — ${n > 1 ? n + ' were' : 'one was'} left on the ground.`); }
+function atCap(id) { return countOf(id) >= capOf(id); }
 function enhNote() { const p = G.player; if (p) floater(p.x, p.y - 56, `Enhanced Mode recovers in ${+enhCooldown().toFixed(1)} s`, '#ffd36a'); }
 function enhCooldown() { const f = G.flags, E = ENHANCED;
   const n = ARENA.masters.filter(a => f[a[1]]).length, k = ARENA.minis.filter(a => f[a[1]]).length;
-  return Math.max(E.minCooldown, E.cooldown - n * E.perMaster - k * E.perMini); }
+  return Math.max(E.minCooldown, E.cooldown - n * E.perMaster - k * E.perMini) * tMul('enhCd'); }
 function addItem(id, n = 1, tag) {
   const I = ITEMS[id];
-  const cap = capOf(id); if (cap < Infinity) { const give = Math.max(0, Math.min(n, cap - countOf(id))); if (n - give > 0) sendToStorage(id, n - give); n = give; if (!n) return; }
+  const cap = capOf(id); if (cap < Infinity) { const give = Math.max(0, Math.min(n, cap - countOf(id))); if (n - give > 0 && G.map) leaveOnGround(id, n - give); n = give; tag = undefined; if (!n) return; }
   if (I.kind === 'weapon' || I.kind === 'armor') { for (let i = 0; i < n; i++) G.inv.push({ id, n:1 }); }
   else { const s = findItem(id, tag); if (s) s.n += n; else G.inv.push(tag !== undefined ? { id, n, tag } : { id, n }); }
   if (I.kind === 'relic') recalcStats(true);
 }
 function removeItem(id, n = 1, tag) { const s = findItem(id, tag); if (!s) return false; s.n -= n; if (s.n <= 0) G.inv.splice(G.inv.indexOf(s), 1); return true; }
 function itemLabel(s) { const I = ITEMS[s.id]; return s.tag ? `${I.name} (${DUNGEONS[s.tag].name})` : I.name; }
+// v0.11.0 trinkets: worn trinkets live in G.equip.trinkets (up to your maximum time charges).
+function trinkets() { return ((G.equip && G.equip.trinkets) || []).filter(id => ITEMS[id] && hasItem(id)); }
+function tAdd(k) { let v = 0; for (const id of trinkets()) v += (ITEMS[id].fx || {})[k] || 0; return v; }
+function tMul(k) { let v = 1; for (const id of trinkets()) v *= (ITEMS[id].fx || {})[k] || 1; const b = G.player && G.player.tbuff && G.player.tbuff[k]; if (b && b.t > 0) v *= b.mult; return v; }
+// v0.12.0 trigger trinkets: fireTrig(on) runs every worn trinket whose trig.on matches and whose cooldown is done.
+function fireTrig(on) {
+  const p = G.player; if (!p || p.hp <= 0) return; p.tcd = p.tcd || {};
+  for (const id of trinkets()) { const I = ITEMS[id], T0 = I.trig; if (!T0 || T0.on !== on || (p.tcd[id] || 0) > 0) continue;
+    const D = T0.do, foes = r => G.enemies.filter(e => !e.dead && e.def.ai !== 'dummy' && (!e.boss || e.active) && dist(e.x, e.y, p.x, p.y) < r + e.r);
+    if (D.heal) { const h = Math.min(D.heal, p.maxHp - p.hp); p.hp += h; if (h > 0) floater(p.x, p.y - 30, '+' + Math.round(h), '#7dff9a'); }
+    if (D.shield) p.tshield = { amt: D.shield, t: D.for || 5 };
+    if (D.speed || D.dmg) { p.tbuff = p.tbuff || {}; if (D.speed) p.tbuff.speed = { mult: D.speed, t: D.for }; if (D.dmg) p.tbuff.dmg = { mult: D.dmg, t: D.for }; }
+    if (D.slow) for (const e of foes(D.r)) e.frozen = Math.max(e.frozen || 0, e.boss ? D.slow * 0.4 : D.slow);
+    if (D.nova) for (const e of foes(D.r)) damageEnemy(e, D.nova, Math.atan2(e.y - p.y, e.x - p.x), 160, { color: I.color });
+    if (D.zap) { const t = foes(D.r).sort((a, b) => dist(a.x, a.y, p.x, p.y) - dist(b.x, b.y, p.x, p.y))[0]; if (t) { damageEnemy(t, D.zap, 0, 0, { color: I.color }); (G.zaps || (G.zaps = [])).push({ x0:p.x, y0:p.y - 20, x1:t.x, y1:t.y, t:0.2 }); } }
+    if (D.charge) p.charges = Math.min(p.maxCharges, p.charges + D.charge);
+    if (D.cool) for (const k in p.abCd) p.abCd[k] = Math.max(0, p.abCd[k] - D.cool);
+    p.tcd[id] = T0.cd || 0; if (D.slow || D.nova || D.shield || D.heal) ring(p.x, p.y, I.color, D.r || 50);
+    floater(p.x, p.y - 44, I.name, I.color); sfx('p_trinket');
+  }
+}
+function updateTrinkets(dt) { const p = G.player;
+  if (G.fireEnh) { G.fireEnh = false; fireTrig('enhStart'); } if (G.firePower) { G.firePower = false; fireTrig('power'); } if (G.fireKill) { G.fireKill = false; fireTrig('kill'); }   // deferred to here so a trigger never fires inside another for (const k in p.tcd || {}) p.tcd[k] -= dt; if (p.tshield) { p.tshield.t -= dt; if (p.tshield.t <= 0 || p.tshield.amt <= 0) p.tshield = null; }
+  for (const k in p.tbuff || {}) p.tbuff[k].t -= dt; if (G.zaps) { for (const z of G.zaps) z.t -= dt; G.zaps = G.zaps.filter(z => z.t > 0); } }
+function enhDuration() { return ENHANCED.duration + tAdd('enhDur'); }
+function toggleTrinket(id) { const E = G.equip, L = E.trinkets || (E.trinkets = []), p = G.player, i = L.indexOf(id);
+  if (i >= 0) { L.splice(i, 1); sfx('ui'); }
+  else if (L.length >= p.maxCharges) { toast(`You can wear ${p.maxCharges} trinkets — one for each time charge. Take one off first.`); sfx('deny'); return; }
+  else { L.push(id); sfx('pickup'); }
+  recalcStats(false); }
 function recalcStats(heal) {
   const p = G.player; if (!p) return;
   let hp = PLAYER_BASE.hp + (G.flags.hpBonus || 0), ch = PLAYER_BASE.baseCharges;
   for (const s of G.inv) { const I = ITEMS[s.id]; if (I.kind === 'relic') { hp += I.hpBonus || 0; ch += I.chargeBonus || 0; } }
-  p.maxHp = hp; p.maxCharges = ch;
+  hp += tAdd('hp'); p.maxHp = hp; p.maxCharges = ch;
   if (heal) { p.hp = p.maxHp; p.charges = p.maxCharges; }
   p.hp = Math.min(p.hp, p.maxHp); p.charges = Math.min(p.charges, p.maxCharges);
 }
@@ -2887,8 +3048,9 @@ function useItem(slot) {
   const I = ITEMS[slot.id], p = G.player;
   if (I.kind === 'consumable') {
     if (p.hp >= p.maxHp && !(I.charge && p.charges < p.maxCharges)) { toast('Already at full strength.'); sfx('deny'); return; }
-    p.hp = Math.min(p.maxHp, p.hp + I.heal); if (I.charge) p.charges = Math.min(p.maxCharges, p.charges + I.charge);
-    removeItem(slot.id, 1, slot.tag); sfx('pickup'); burst(p.x, p.y, '#ff6a7a', 14, 80, 0.6); floater(p.x, p.y - 20, '+' + Math.min(I.heal, 999), '#7dff9a');
+    const hl = Math.round(I.heal * tMul('heal')); p.hp = Math.min(p.maxHp, p.hp + hl); if (I.charge) p.charges = Math.min(p.maxCharges, p.charges + I.charge);
+    removeItem(slot.id, 1, slot.tag); sfx('pickup'); burst(p.x, p.y, '#ff6a7a', 14, 80, 0.6); floater(p.x, p.y - 20, '+' + Math.min(hl, 999), '#7dff9a');
+  } else if (I.kind === 'trinket') { toggleTrinket(slot.id);
   } else if (I.kind === 'weapon' || I.kind === 'armor') {
     const k = I.kind; const old = G.equip[k]; G.equip[k] = slot.id; G.inv.splice(G.inv.indexOf(slot), 1); G.inv.push({ id: old, n:1 }); sfx('pickup');
   }
@@ -2917,7 +3079,9 @@ function updatePlayer(dt) {
   const p = G.player, m = G.map;
   p.atkCd -= dt; p.swing = Math.max(0, p.swing - dt); p.inv -= dt; p.hasteT -= dt;
   for (const k in p.abCd) p.abCd[k] = Math.max(0, p.abCd[k] - dt);
-  if (p.enh > 0) { p.enh -= dt; if (p.enh <= 0) { p.enh = 0; p.enhCd = enhCooldown(); sfx('deny'); } } else p.enhCd = Math.max(0, p.enhCd - dt);
+  { const rg = tAdd('regen'); if (rg && p.hp > 0 && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + rg * dt); }
+  if (p.enh > 0) { p.enh -= dt; if (p.enh <= 0) { p.enh = 0; p.enhCd = enhCooldown(); sfx('deny'); fireTrig('enhEnd'); } } else p.enhCd = Math.max(0, p.enhCd - dt);
+  updateTrinkets(dt);
   const mw = mouseWorld(); p.face = Math.atan2(mw.y - p.y, mw.x - p.x);
   let mx = (kd('right') || Input.down.arrowright ? 1 : 0) - (kd('left') || Input.down.arrowleft ? 1 : 0);
   let my = (kd('down') || Input.down.arrowdown ? 1 : 0) - (kd('up') || Input.down.arrowup ? 1 : 0);
@@ -2928,7 +3092,7 @@ function updatePlayer(dt) {
     if (k >= 1) { p.hop = null; p.hopZ = 0; p.elev = H.elev; burst(p.x, p.y + 8, '#b8a888', 8, 50, 0.35); sfx('door'); }
   } else if (p.dashT > 0) { p.dashT -= dt; moveBody(m, p, p.dvx * dt, p.dvy * dt, playerSolid); if (Math.random() < 0.8) G.particles.push({ x:p.x, y:p.y, vx:0, vy:0, life:0.3, max:0.3, color:'#7dffb0', size:9, ghost:true }); }
   else {
-    const sprint = kd('sprint'), l = Math.hypot(mx, my), wade = tileAt(m, Math.floor(p.x / TS), Math.floor(p.y / TS)) === T.SHALLOW ? 0.7 : 1, sp = wade * PLAYER_BASE.speed * (p.hasteT > 0 ? ABIL.haste.dash.buffMult : 1) * (sprint ? PLAYER_BASE.sprint : 1) * (G.timeStop > 0 ? G.timeStopSlow : 1);
+    const sprint = kd('sprint'), l = Math.hypot(mx, my), wade = tileAt(m, Math.floor(p.x / TS), Math.floor(p.y / TS)) === T.SHALLOW ? 0.7 : 1, sp = wade * PLAYER_BASE.speed * tMul('speed') * (p.hasteT > 0 ? ABIL.haste.dash.buffMult : 1) * (sprint ? PLAYER_BASE.sprint : 1) * (G.timeStop > 0 ? G.timeStopSlow : 1);
     if (l) { moveBody(m, p, mx / l * sp * dt, my / l * sp * dt, playerSolid); p.walk += dt * (sprint ? 18 : 12); if (sprint && Math.random() < 0.3) G.particles.push({ x:p.x + rand(-5, 5), y:p.y + 10, vx:-mx / l * 20, vy:-6, life:0.4, max:0.4, color:'rgba(160,150,130,1)', size:3 }); } else p.walk = 0;
   }
   if (Math.abs(p.kx) + Math.abs(p.ky) > 1 && !p.hop) { moveBody(m, p, p.kx * dt, p.ky * dt, playerSolid); const d = Math.pow(0.002, dt); p.kx *= d; p.ky *= d; }
@@ -2948,6 +3112,7 @@ function updatePlayer(dt) {
   if (kp('talk')) talk();
   if (kp('satchel')) { G.mode = 'inventory'; sfx('ui'); }
   if (kp('journal')) { G.mode = 'journal'; sfx('ui'); }
+  if (kp('trinkets')) { G.mode = 'trinkets'; G.trPage = 0; sfx('ui'); }
   if (kp('map') && G.map.arena) { toast('No map inside an echo.'); sfx('deny'); }
   else if (kp('map')) { G.mode = 'map'; G.mapView = null; G.mapPick = null; G.mapDungeon = G.map.kind === 'dungeon' ? G.map.dungeon : null; G.mapFloor = G.map.floor || 0; sfx('ui'); }
   if (G.focus && G.focus.kind === 'tile' && G.focus.tile === T.DOOR) hintOnce('door', 'R — open doors, take items');
@@ -2987,7 +3152,7 @@ function updatePowers(dt) {
 function playerSwing() {
   const p = G.player, w = ITEMS[G.equip.weapon];
   p.atkCd = w.cd; p.swing = 0.16; p.swingAng = p.face; p.swingHand = -(p.swingHand || 1); sfx('swing');
-  const dmg = weaponDmg() * (p.enh > 0 ? ENHANCED.dmgMult : 1);
+  const dmg = weaponDmg() * (p.enh > 0 ? ENHANCED.dmgMult : 1) * tMul('dmg');
   for (const e of G.enemies) {
     if (e.dead || (e.boss && !e.active)) continue;
     const d = dist(p.x, p.y, e.x, e.y); if (d > w.range + e.r) continue;
@@ -3002,10 +3167,10 @@ function playerSwing() {
 function toggleEnhanced() {
   const p = G.player;
   if (!G.flags.hasTimesoul) { toast('Nothing answers… yet.'); sfx('deny'); return; }
-  if (p.enh > 0) { p.enhCd = enhCooldown() * (1 - p.enh / ENHANCED.duration); p.enh = 0; sfx('deny'); return; }
+  if (p.enh > 0) { p.enhCd = enhCooldown() * (1 - p.enh / enhDuration()); p.enh = 0; sfx('deny'); fireTrig('enhEnd'); return; }
   if (p.enhCd > 0) { toast('The Timesoul is still gathering itself.'); sfx('deny'); return; }
   if (p.charges < 1) { toast('No time charges. Rest at an Anchor or find time shards.'); sfx('deny'); return; }
-  p.charges--; p.enh = ENHANCED.duration; sfx('enh'); ring(p.x, p.y, '#ffd36a', 90); burst(p.x, p.y, '#ffd36a', 24, 160, 0.7);
+  p.charges--; p.enh = enhDuration(); sfx('enh'); G.fireEnh = true; ring(p.x, p.y, '#ffd36a', 90); burst(p.x, p.y, '#ffd36a', 24, 160, 0.7);
   hintOnce('abilities2', 'Enhanced — scroll to choose a power, right-click to use it (or press 1–8)');
 }
 
@@ -3016,35 +3181,35 @@ function useAbility(A) {
   if (p.enh <= 0) { toast('Enter Enhanced Mode first [F].'); sfx('deny'); return; }
   if (!A) return;
   if ((p.abCd[A.id] || 0) > 0) { sfx('deny'); return; }
-  p.abCd[A.id] = A.cd;
+  p.abCd[A.id] = A.cd * tMul('cd'); G.firePower = true;
   const mw = mouseWorld(), a = Math.atan2(mw.y - p.y, mw.x - p.x);
   if (A.id === 'bolt') {
-    const P = A.proj, dmg = P.baseDmg + tierDmg() * P.weaponScale;
+    const P = A.proj, dmg = (P.baseDmg + tierDmg() * P.weaponScale) * tMul('bolt');
     G.projectiles.push({ x:p.x + Math.cos(a) * 14, y:p.y + Math.sin(a) * 14, vx:Math.cos(a) * P.speed, vy:Math.sin(a) * P.speed, r:P.r, dmg, owner:'player', color:A.color, life:P.life, pierce:P.pierce, hits:new Set() });
     sfx('bolt');
   } else if (A.id === 'haste') {
-    const D = A.dash; p.dashT = D.time; p.dvx = Math.cos(a) * D.speed; p.dvy = Math.sin(a) * D.speed; p.hasteT = D.buff; p.inv = Math.max(p.inv, D.time + 0.05); sfx('dash');
+    const D = A.dash; p.dashT = D.time; p.dvx = Math.cos(a) * D.speed; p.dvy = Math.sin(a) * D.speed; p.hasteT = D.buff; p.inv = Math.max(p.inv, D.time + 0.05); sfx('p_haste');
   } else if (A.id === 'still') {
     for (const e of G.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < A.radius) { e.frozen = (e.boss ? A.bossFreeze : A.freeze) * (e.def.stillMult || 1); }
     for (const pr of G.projectiles) if (pr.owner === 'enemy' && dist(p.x, p.y, pr.x, pr.y) < A.radius + 30) pr.frozen = A.projFreeze;
     ring(p.x, p.y, A.color, A.radius); sfx('still'); G.stillFx = 0.6;
-  } else if (A.id === 'bloom') { p.bloom = { left:A.heal.amount, rate:A.heal.amount / A.heal.time }; sfx('enh'); ring(p.x, p.y, A.color, 50);
-  } else if (A.id === 'echo') { p.echoT = A.echo.time; sfx('enh'); ring(p.x, p.y, A.color, 60);
+  } else if (A.id === 'bloom') { p.bloom = { left:A.heal.amount, rate:A.heal.amount / A.heal.time }; sfx('p_bloom'); ring(p.x, p.y, A.color, 50);
+  } else if (A.id === 'echo') { p.echoT = A.echo.time; sfx('p_echo'); ring(p.x, p.y, A.color, 60);
   } else if (A.id === 'tide') { const T0 = A.tide; let n = 0;
     for (const pr of G.projectiles) if (pr.owner === 'enemy' && dist(p.x, p.y, pr.x, pr.y) < T0.radius) { const sp = Math.max(200, Math.hypot(pr.vx, pr.vy)), a = Math.atan2(pr.y - p.y, pr.x - p.x);
       pr.owner = 'player'; pr.vx = Math.cos(a) * sp; pr.vy = Math.sin(a) * sp; pr.dmg *= T0.dmgMult; pr.hits = new Set(); pr.pierce = 1; pr.hang = 0; pr.frozen = 0; pr.color = A.color; pr.life = 2; n++; }
     for (const e of G.enemies) if (!e.dead && !e.boss && dist(p.x, p.y, e.x, e.y) < T0.radius) { const a = Math.atan2(e.y - p.y, e.x - p.x); e.kx += Math.cos(a) * T0.knock; e.ky += Math.sin(a) * T0.knock; }
-    ring(p.x, p.y, A.color, T0.radius); burst(p.x, p.y, A.color, 30, 260, 0.5); sfx('dash');
+    ring(p.x, p.y, A.color, T0.radius); burst(p.x, p.y, A.color, 30, 260, 0.5); sfx('p_tide');
   } else if (A.id === 'sunder') { const S0 = A.sunder, a = p.face, ux = Math.cos(a), uy = Math.sin(a); let len = 0;
     while (len < S0.length && !solidPx(G.map, p.x + ux * (len + 8), p.y + uy * (len + 8))) len += 8;
     const dmg = S0.base + tierDmg() * S0.weaponScale; let n = 0;
     for (const e of G.enemies) { if (e.dead || (e.boss && !e.active)) continue; const dx = e.x - p.x, dy = e.y - p.y, along = dx * ux + dy * uy, off = Math.abs(dx * uy - dy * ux);
       if (along > -e.r && along < len + e.r && off < S0.width / 2 + e.r) { damageEnemy(e, dmg, a, 260, { color:'#b88aff' }); n++; } }
     if (S0.cutsShots) G.projectiles = G.projectiles.filter(pr => { if (pr.owner === 'player') return true; const dx = pr.x - p.x, dy = pr.y - p.y, along = dx * ux + dy * uy; return !(along > 0 && along < len && Math.abs(dx * uy - dy * ux) < S0.width / 2 + 6); });
-    (G.slashes || (G.slashes = [])).push({ x:p.x, y:p.y - 10, ux, uy, len, w:S0.width, t:S0.show, max:S0.show }); G.shake = Math.max(G.shake || 0, 6); sfx('boom');
+    (G.slashes || (G.slashes = [])).push({ x:p.x, y:p.y - 10, ux, uy, len, w:S0.width, t:S0.show, max:S0.show }); G.shake = Math.max(G.shake || 0, 6); sfx('p_sunder');
   } else if (A.id === 'storm') { const S0 = A.storm, targets = G.enemies.filter(e => !e.dead && (!e.boss || e.active) && dist(p.x, p.y, e.x, e.y) < S0.radius).sort((a, b) => dist(p.x, p.y, a.x, a.y) - dist(p.x, p.y, b.x, b.y)).slice(0, S0.count);
     if (!targets.length) { p.abCd[A.id] = 0; toast('No foes near enough.'); sfx('deny'); return; }
-    G.storms = targets.map((e, i) => ({ e, t:i * S0.every, dmg:S0.base + tierDmg() * S0.weaponScale })); sfx('boom');
+    G.storms = targets.map((e, i) => ({ e, t:i * S0.every, dmg:S0.base + tierDmg() * S0.weaponScale })); sfx('p_storm');
   } else if (A.id === 'recall') {
     const h = p.hist[0]; if (!h) { p.abCd[A.id] = 0; sfx('deny'); return; }
     for (let i = 0; i < p.hist.length; i += 2) G.particles.push({ x:p.hist[i].x, y:p.hist[i].y, vx:0, vy:0, life:0.5 + i * 0.01, max:0.8, color:A.color, size:8, ghost:true });
@@ -3055,12 +3220,15 @@ function useAbility(A) {
 function hitPlayer(dmg, sx, sy, o = {}) {
   const p = G.player;
   if (p.inv > 0 || p.dashT > 0 || G.mode !== 'play' || p.hp <= 0) return;
-  const AR = ITEMS[G.equip.armor], aff = o.src && ELEMENT_AFFINITY[o.src], warded = AR.ward && aff && aff.resist === AR.ward;   // v0.10.0 elemental armour
-  const d = Math.max(1, Math.round(dmg * diff().foeDmg * (warded ? 1 - AR.wardCut : 1) - AR.def));
-  p.hp -= d; p.inv = o.iframes !== undefined ? o.iframes : PLAYER_BASE.iframes;
+  const AR = ITEMS[G.equip.armor], tdef = tAdd('def'), aff = o.src && ELEMENT_AFFINITY[o.src], warded = AR.ward && aff && aff.resist === AR.ward;   // v0.10.0 elemental armour
+  const d = Math.max(1, Math.round(dmg * diff().foeDmg * (warded ? 1 - AR.wardCut : 1) - AR.def - tdef));
+  let d2 = d; if (p.tshield && p.tshield.amt > 0) { const ab = Math.min(p.tshield.amt, d2); p.tshield.amt -= ab; d2 -= ab; if (ab) floater(p.x, p.y - 34, 'ward −' + ab, '#9fe6ff'); }   // v0.12.0 trinket ward
+  const wasHalf = p.hp >= p.maxHp / 2;
+  p.hp -= d2; p.inv = o.iframes !== undefined ? o.iframes : PLAYER_BASE.iframes + tAdd('iframes');
   if (!o.noKnock) { const a = Math.atan2(p.y - sy, p.x - sx); p.kx = Math.cos(a) * 240; p.ky = Math.sin(a) * 240; }
-  G.shake = Math.max(G.shake, 6); G.hurtFlash = 0.35; sfx('hurt'); floater(p.x, p.y - 22, '-' + d, warded ? ELEMENTS[AR.ward].color : '#ff6a6a');
-  if (p.hp <= 0) { p.hp = 0; playerDeath(); }
+  G.shake = Math.max(G.shake, 6); G.hurtFlash = 0.35; sfx('hurt'); floater(p.x, p.y - 22, '-' + d2, warded ? ELEMENTS[AR.ward].color : '#ff6a6a');
+  if (p.hp <= 0) { p.hp = 0; playerDeath(); return; }
+  if (d2 > 0) fireTrig('hurt'); if (wasHalf && p.hp < p.maxHp / 2) fireTrig('half');
 }
 
 // =====================================================================
@@ -3116,6 +3284,7 @@ function updateAilments(e, dt) {
 }
 function killEnemy(e) {
   e.dead = true; G.stats.kills++;
+  { const h = tAdd('onKill'), p = G.player; if (h && p && p.hp > 0 && e.def.ai !== 'dummy') { p.hp = Math.min(p.maxHp, p.hp + h); floater(p.x, p.y - 30, '+' + h, '#7dff9a'); } if (e.def.ai !== 'dummy') G.fireKill = true; }
   questOnKill(e);
   if (e.id && !e.summon) (G.deaths[G.map.key] || (G.deaths[G.map.key] = {}))[e.id] = G.playtime;
   burst(e.x, e.y, e.def.color, e.boss ? 60 : 16, e.boss ? 260 : 140, e.boss ? 1.4 : 0.6); sfx('kill');
@@ -3124,7 +3293,7 @@ function killEnemy(e) {
   const C = e.def, mult = e.summon ? 0.3 : 1;
   const n = Math.round(randi(C.gold[0], C.gold[1]) * mult * levelOf());
   for (let i = 0; i < n; i++) G.drops.push({ kind:'coin', x:e.x, y:e.y, vx:rand(-90, 90), vy:rand(-90, 90), t:0 });
-  if (Math.random() < C.shard * (e.summon ? 0.5 : 1)) G.drops.push({ kind:'shard', x:e.x, y:e.y, vx:rand(-60, 60), vy:rand(-60, 60), t:0 });
+  if (Math.random() < C.shard * tMul('shard') * (e.summon ? 0.5 : 1)) G.drops.push({ kind:'shard', x:e.x, y:e.y, vx:rand(-60, 60), vy:rand(-60, 60), t:0 });
   if (!e.summon && Math.random() < C.potion) G.map.entities.push({ type:'item', item:'potion', x:e.x, y:e.y });
 }
 
@@ -3132,10 +3301,14 @@ function confineToRoom(e) {
   if (e.room === undefined || !G.map.rooms) return; const R = G.map.rooms[e.room];
   e.x = clamp(e.x, (R.x - 1) * TS + e.r, (R.x + R.w + 1) * TS - e.r); e.y = clamp(e.y, (R.y - 1) * TS + e.r, (R.y + R.h + 1) * TS - e.r);
 }
-function moveToward(e, tx, ty, speed, dt) {
+// v0.12.0: go straight only when the way is walkable, not merely visible — cliffs are see-through but solid, and creatures
+// used to press against them (the "barrier" on the tundra's plateaus). Otherwise follow the flow field (around cliffs, up stairs).
+function walkClear(m, ax, ay, bx, by, r) { const d = dist(ax, ay, bx, by), n = Math.ceil(d / 8);
+  for (let i = 1; i <= n; i++) { const t = i / n, x = lerp(ax, bx, t), y = lerp(ay, by, t); if (solidPx(m, x - r, y) || solidPx(m, x + r, y) || solidPx(m, x, y - r) || solidPx(m, x, y + r)) return false; } return true; }
+function moveToward(e, tx, ty, speed, dt, home) {
   const m = G.map; let a;
-  if (lineOfSight(m, e.x, e.y, tx, ty)) a = Math.atan2(ty - e.y, tx - e.x);
-  else { a = flowDir(e); if (a === null) a = Math.atan2(ty - e.y, tx - e.x); }
+  if (lineOfSight(m, e.x, e.y, tx, ty) && (m.kind !== 'world' || walkClear(m, e.x, e.y, tx, ty, e.r * 0.8))) a = Math.atan2(ty - e.y, tx - e.x);
+  else { a = home ? null : flowDir(e); if (a === null) a = Math.atan2(ty - e.y, tx - e.x); }
   moveBody(m, e, Math.cos(a) * speed * dt, Math.sin(a) * speed * dt);
   return a;
 }
@@ -3154,19 +3327,19 @@ function updateEnemy(e, dt) {
   if (e.boss) { updateBoss(e, dt); confineToRoom(e); return; }
   confineToRoom(e);
   const dp = dist(e.x, e.y, p.x, p.y);
-  if (e.leash) { const L = e.leash, dl = dist(e.x, e.y, L.x, L.y);
-    if (dist(p.x, p.y, L.x, L.y) > L.r + 6 * TS) e.aggro = false;
-    if (dl > L.r) { const a = Math.atan2(L.y - e.y, L.x - e.x); moveBody(m, e, Math.cos(a) * e.speed * dt, Math.sin(a) * e.speed * dt); if (!e.aggro) return; } }
+  if (e.leash) { const L = e.leash, dl = dist(e.x, e.y, L.x, L.y);   // v0.12.0: no tug-of-war at the leash line (it pinned chasers in place)
+    if (dist(p.x, p.y, L.x, L.y) > L.r + WORLD.leashGiveUp * TS) e.aggro = false;
+    if (!e.aggro && dl > L.r * 0.6) { moveToward(e, L.x, L.y, e.speed, dt, true); return; } }
   if (!e.aggro) {
     if (dp < C.sight && lineOfSight(m, e.x, e.y, p.x, p.y)) { e.aggro = true; floater(e.x, e.y - e.r - 10, '!', '#ffcc55'); hintOnce('attack', 'Left-click — strike'); }
     else { e.wt -= dt; if (e.wt <= 0) { e.wt = rand(1, 3); e.wa = Math.random() * 7; e.wm = Math.random() < 0.5; } if (e.wm) moveBody(m, e, Math.cos(e.wa) * C.speed * 0.25 * dt, Math.sin(e.wa) * C.speed * 0.25 * dt); return; }
-  } else if (dp > C.sight * 1.9) { e.aggro = false; return; }
+  } else if (dp > C.sight * 1.9 && !(e.leash && G.flow && G.flow.d[Math.floor(e.y / TS) * m.w + Math.floor(e.x / TS)] < 32767)) { e.aggro = false; return; }   // v0.12.0: a camp creature on a path to you (e.g. round a plateau) keeps coming
   switch (C.ai) {
     case 'chase': moveToward(e, p.x, p.y, e.speed, dt); contactHit(e, 1); break;
     case 'erratic': { e.wob += dt * 5; const a = Math.atan2(p.y - e.y, p.x - e.x) + Math.PI / 2, off = Math.sin(e.wob) * 50;
       moveToward(e, p.x + Math.cos(a) * off, p.y + Math.sin(a) * off, e.speed, dt); contactHit(e, 1); break; }
     case 'ranged': {
-      const los = lineOfSight(m, e.x, e.y, p.x, p.y), a = Math.atan2(p.y - e.y, p.x - e.x);
+      const los = lineOfSight(m, e.x, e.y, p.x, p.y) && (m.kind !== 'world' || walkClear(m, e.x, e.y, p.x, p.y, 4)), a = Math.atan2(p.y - e.y, p.x - e.x);   // v0.12.0: a clear line for shots, not just for eyes
       if (!los || dp > C.keep * 1.25) moveToward(e, p.x, p.y, e.speed, dt);
       else if (dp < C.keep * 0.75) moveBody(m, e, -Math.cos(a) * e.speed * dt, -Math.sin(a) * e.speed * dt);
       else { const s = Math.sin(G.time + e.seed) > 0 ? 1 : -1; moveBody(m, e, -Math.sin(a) * e.speed * 0.5 * s * dt, Math.cos(a) * e.speed * 0.5 * s * dt); }
@@ -3179,7 +3352,7 @@ function updateEnemy(e, dt) {
         if (e.t <= 0 || hw) { e.st = 'recover'; e.t = hw ? 1.0 : 0.5; if (hw) { G.shake = Math.max(G.shake, 4); burst(e.x, e.y, '#aaa', 10, 100, 0.4); } } break; }
       if (e.st === 'recover') { e.t -= dt; if (e.t <= 0) e.st = 'idle'; break; }
       moveToward(e, p.x, p.y, e.speed, dt); contactHit(e, 0.6);
-      if (dp < 190 && e.cd <= 0 && lineOfSight(m, e.x, e.y, p.x, p.y)) { e.st = 'windup'; e.t = 0.6; e.ca = Math.atan2(p.y - e.y, p.x - e.x); e.cd = C.attackCd; }
+      if (dp < 190 && e.cd <= 0 && lineOfSight(m, e.x, e.y, p.x, p.y) && (m.kind !== 'world' || walkClear(m, e.x, e.y, p.x, p.y, e.r * 0.8))) { e.st = 'windup'; e.t = 0.6; e.ca = Math.atan2(p.y - e.y, p.x - e.x); e.cd = C.attackCd; }
       break; }
   }
 }
@@ -3456,7 +3629,7 @@ function updateDrops(dt) {
     if (d.t > 0.4 && dd < 90) { const a = Math.atan2(p.y - d.y, p.x - d.x); d.vx += Math.cos(a) * 900 * dt; d.vy += Math.sin(a) * 900 * dt; }
     const ox = d.x, oy = d.y; d.x += d.vx * dt; d.y += d.vy * dt; if (solidPx(G.map, d.x, d.y)) { d.x = ox; d.y = oy; d.vx = -d.vx * 0.5; d.vy = -d.vy * 0.5; }
     if (d.t > 0.3 && dd < 16) { d.dead = true;
-      if (d.kind === 'coin') { G.gold++; sfx('coin'); }
+      if (d.kind === 'coin') { const v = tMul('gold'); G.gold += Math.floor(v) + (Math.random() < v % 1 ? 1 : 0); sfx('coin'); }
       else { if (p.charges < p.maxCharges) { p.charges++; floater(p.x, p.y - 24, '+1 charge', '#ffd36a'); } sfx('shard'); } }
   }
   G.drops = G.drops.filter(d => !d.dead);
@@ -3498,7 +3671,7 @@ function anchorName(e) {
   const m = G.map; if (m.kind === 'world') return e.name || 'The Wilds'; if (m.kind !== 'dungeon') return e.name || m.name;
   const D = DUNGEONS[m.dungeon]; return D.name + (D.floors > 1 ? ' · Depth ' + (m.floor + 1) : '') + (e.id === 'anchor_boss' ? ' · Antechamber' : ' · Entrance');
 }
-function travelTo(a) { G.mode = 'play'; enterMap(a.map, { x:a.x, y:a.y + 30 }); sfx('recall'); showBanner('The Timesoul recalls you', a.name); ring(G.player.x, G.player.y, '#ffd36a', 90); }
+function travelTo(a) { G.mode = 'play'; const id = Object.keys(G.flags.anchors || {}).find(k => G.flags.anchors[k] === a); enterMap(a.map, { x:a.x, y:a.y + 30, anchor: id && id.split('#')[1] }); sfx('recall'); showBanner('The Timesoul recalls you', a.name); ring(G.player.x, G.player.y, '#ffd36a', 90); }
 function compassTo(x, y) { const p = G.player, a = Math.atan2(y - p.y, x - p.x), names = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']; return names[(Math.round(a / (Math.PI / 4)) + 8) % 8]; }
 function nearestNpc(r) { let best = null, bd = r; for (const e of G.map.entities) if (e.type === 'npc') { const d = dist(e.x, e.y, G.player.x, G.player.y); if (d < bd) { bd = d; best = e; } } return best; }
 function talk() { const n = nearestNpc(72); sfx('ui'); if (n) startDialog(npcDialog(n.npc)); else startDialog(timesoulHint()); }
@@ -3517,6 +3690,9 @@ function doInteract(c) {
     else if (D.interact === 'locked') {
       if (hasItem('bosskey', m.dungeon)) { setTile(m, c.tx, c.ty, T.DOOR_OPEN); msFor(m.key).doors[c.tx + ',' + c.ty] = 1; G.flow = null; sfx('chest'); burst(c.x, c.y, '#ffd36a', 20, 120, 0.6); }
       else { toast('Sealed. It needs a Seal-Key.'); sfx('deny'); }
+    } else if (D.interact === 'keydoor') {   // v0.11.0: iron door — uses up one Small Key
+      if (removeItem('smallkey', 1, m.dungeon)) { setTile(m, c.tx, c.ty, T.FLOOR); msFor(m.key).doors[c.tx + ',' + c.ty] = 1; G.flow = null; sfx('chest'); burst(c.x, c.y, '#c8d0dc', 18, 110, 0.5); toast('The iron door grinds open.'); }
+      else { toast('An iron door. It needs a Small Key.'); sfx('deny'); }
     } else if (D.interact === 'stairs') {
       const nf = m.floor + D.dir; enterMap(m.dungeon + ':' + nf, D.dir > 0 ? 'start' : 'fromBelow');
     }
@@ -3530,10 +3706,11 @@ function doInteract(c) {
       e.opened = true; msFor(m.key).opened[e.id] = 1; sfx('chest'); burst(e.x, e.y - 6, '#ffd36a', 18, 110, 0.6);
       const ct = e.contents;
       if (ct.gold) { G.gold += ct.gold; floater(e.x, e.y - 20, '+' + ct.gold + ' gold', '#ffd36a'); }
+      else if (atCap(ct.item)) { leaveOnGround(ct.item, 1, e.x, e.y); }
       else { addItem(ct.item, 1, ct.tag); toast('Found: ' + (ct.tag ? itemLabel({ id:ct.item, tag:ct.tag }) : ITEMS[ct.item].name));
         if (ITEMS[ct.item].kind === 'weapon' || ITEMS[ct.item].kind === 'armor') hintOnce('equip', 'E — open your satchel to equip gear'); }
       break; }
-    case 'pickup': addItem(e.item); toast('Picked up: ' + ITEMS[e.item].name); sfx('pickup'); if (e.id) msFor(m.key).taken[e.id] = 1; m.entities.splice(m.entities.indexOf(e), 1); break;
+    case 'pickup': if (atCap(e.item)) { toast(`You can't carry more than ${POTION_CAP.max} ${ITEMS[e.item].name}s.`); sfx('deny'); break; } addItem(e.item); toast('Picked up: ' + ITEMS[e.item].name); sfx('pickup'); if (e.id) msFor(m.key).taken[e.id] = 1; m.entities.splice(m.entities.indexOf(e), 1); break;
     case 'anchor': { const key = anchorKey(e), A = G.flags.anchors || (G.flags.anchors = {});
       if (!A[key]) { A[key] = { map:m.key, x:e.x, y:e.y, name:anchorName(e) }; burst(e.x, e.y - 16, '#ffd36a', 40, 160, 0.9); ring(e.x, e.y, '#ffd36a', 110); toast('Anchor awakened. The Timesoul will remember this place.'); hintOnce('travel', 'Anchors you awaken can recall you to one another — choose Travel'); }
       if (diff().anchorHeal) p.hp = p.maxHp; p.charges = p.maxCharges; sfx('save'); ring(e.x, e.y, '#ffd36a', 70); G.mode = 'anchor'; G.menu = { here:key }; break; }
@@ -3569,7 +3746,7 @@ function doInteract(c) {
 // =====================================================================
 function enterMap(key, place, opts = {}) {
   if (key === 'hub') key = 'world';
-  const m = buildMap(key); G.map = m; G.zoom = m.kind === 'cave' ? VH / (CAVE.viewTiles * TS) : m.kind === 'dungeon' ? VH / (DUNGEON_VIEW_TILES * TS) : m.kind === 'home' ? VH / (HOUSE.viewTiles * TS) : 1;
+  const m = buildMap(key); G.map = m; G.zoom = m.kind === 'cave' ? VH / (CAVE.viewTiles * TS) : m.kind === 'dungeon' ? 1 : m.kind === 'home' ? VH / (HOUSE.viewTiles * TS) : 1;
   G.timeStop = 0; G.dps = [];
   G.enemies = []; G.projectiles = []; G.drops = []; G.aoes = []; G.fires = []; G.particles = []; G.floaters = []; G.boss = null; G.flow = null; G.focus = null;
   const ms = msFor(key), cleared = m.kind === 'dungeon' && !m.arena && G.flags['cleared_' + m.dungeon];
@@ -3577,7 +3754,7 @@ function enterMap(key, place, opts = {}) {
   G.curRoom = -2;
   if (cleared && m.bossRoom) spawnBossAftermath(m, false);
   const p = G.player; let x = m.spawn.x, y = m.spawn.y;
-  if (place && place.x !== undefined) { x = place.x; y = place.y; }
+  if (place && place.x !== undefined) { x = place.x; y = place.y; const A = place.anchor && m.entities.find(e => e.type === 'anchor' && e.id === place.anchor); if (A) { x = A.x; y = A.y + 30; } }   // v0.11.0: Anchors may have moved (new layouts)
   else if (place === 'fromBelow' && m.stairsDown) { x = (m.stairsDown.x + 0.5) * TS; y = (m.stairsDown.y + 1.5) * TS; }
   else if (place && place.gate) { const g = m.entities.find(e => e.type === 'gate' && e.dungeon === place.gate); if (g) { x = g.x; y = g.y + 52; } }
   else if (place && place.home) { const d = homeDoorPos(); x = d.x; y = d.y + 16; }
@@ -3587,7 +3764,7 @@ function enterMap(key, place, opts = {}) {
     const tx = Math.floor(x / TS), ty = Math.floor(y / TS); let best = null;
     for (let r = 1; r < 14 && !best; r++) for (let yy = ty - r; yy <= ty + r && !best; yy++) for (let xx = tx - r; xx <= tx + r; xx++) if (!solidAt(m, xx, yy)) { best = [xx, yy]; break; }
     if (best) { x = (best[0] + 0.5) * TS; y = (best[1] + 0.5) * TS; } }
-  p.x = x; p.y = y; p.hist = []; p.kx = p.ky = 0; p.dashT = 0; p.hop = null; p.hopZ = 0; p.elev = undefined; playerElevFromTile(m, p);
+  G.lastViewRoom = null; p.x = x; p.y = y; p.hist = []; p.kx = p.ky = 0; p.dashT = 0; p.hop = null; p.hopZ = 0; p.elev = undefined; playerElevFromTile(m, p);
   G.orb = { x: p.x - 18, y: p.y - 24 };
   snapCamera();
   const D = m.kind === 'dungeon' ? DUNGEONS[m.dungeon] : null;
@@ -3598,7 +3775,7 @@ function enterMap(key, place, opts = {}) {
 // ----- Room-by-room: a room's monsters appear when you enter it and vanish when you leave -----
 function updateRooms() {
   const m = G.map; if (m.kind !== 'dungeon') { G.curRoom = -1; return; }
-  const r = roomIndexAt(m, G.player.x, G.player.y);
+  const r = roomIndexAt(m, G.player.x, G.player.y, G.curRoom);
   checkMiniArena();
   if (r === G.curRoom) return;
   const old = G.curRoom; G.curRoom = r;
@@ -3650,14 +3827,22 @@ function snapCamera() { G.zoom = targetZoom(); const c = cameraTarget(); G.cam.x
 function bossRoomAt(m, p) { const R = m.bossRoom; if (!R) return null; const tx = Math.floor(p.x / TS), ty = Math.floor(p.y / TS);
   return tx >= R.x - 1 && tx <= R.x + R.w && ty >= R.y - 1 && ty <= R.y + R.h ? R : null; }
 // Dungeons are viewed close up (DUNGEON_VIEW_TILES tall); inside a boss room the view widens to show the whole arena.
+// v0.11.0: each dungeon room fills one screen. The camera frames the room you're in (fitted between the top HUD and the
+// health bar) and scrolls to the next room when you pass through a doorway.
+function viewRoom(m) { const p = G.player, i = roomIndexAt(m, p.x, p.y, G.curRoom); return i >= 0 ? m.rooms[i] : null; }
+function roomZoom(R) { const V = DUNGEON_GRID.view; return Math.min(V.maxZoom, (VW - 2 * V.side) / ((R.w + 2) * TS), (VH - V.top - V.bottom) / ((R.h + 2) * TS + WALL_H)); }
 function targetZoom() {
   const m = G.map; if (m && m.kind === 'home') return VH / (HOUSE.viewTiles * TS); if (m && m.kind === 'cave') return VH / (CAVE.viewTiles * TS);
   if (!m || (m.kind !== 'dungeon' && m.kind !== 'cave')) return 1;
+  if (m.layout || m.arena) { const R = viewRoom(m); if (R) return roomZoom(R); return G.zoom || 1; }
   const base = VH / (DUNGEON_VIEW_TILES * TS), R = bossRoomAt(m, G.player);
   return R ? Math.min(base, VW / ((R.w + 2) * TS), VH / ((R.h + 2) * TS + WALL_H)) : base;
 }
 function cameraTarget() {
   const m = G.map, p = G.player, Z = G.zoom || 1, vw = VW / Z, vh = VH / Z, W = m.w * TS, H = m.h * TS;
+  if (m.kind === 'dungeon' && (m.layout || m.arena)) { const R = viewRoom(m) || G.lastViewRoom; if (R) { G.lastViewRoom = R; const V = DUNGEON_GRID.view;
+      const cx = (R.x + R.w / 2) * TS, cy = ((R.y - 1) * TS - WALL_H + (R.y + R.h + 1) * TS) / 2, sy = (V.top + VH - V.bottom) / 2;
+      return { x: cx - vw / 2, y: cy - sy / Z }; } return { x: p.x - vw / 2, y: p.y - vh / 2 }; }
   if (m.kind === 'dungeon' || m.kind === 'cave') {
     const R = bossRoomAt(m, p);
     if (R) { const x0 = (R.x - 1) * TS, x1 = (R.x + R.w + 1) * TS, y0 = (R.y - 1) * TS - WALL_H, y1 = (R.y + R.h + 1) * TS; return { x:(x0 + x1) / 2 - vw / 2, y:(y0 + y1) / 2 - vh / 2 }; }
@@ -3673,8 +3858,14 @@ function cameraTarget() {
 //  Time: echoes, threads (save slots), rewinding
 // =====================================================================
 const MEM_SAVES = {};
-function writeSlot(slot, data) { MEM_SAVES[slot] = data; try { localStorage.setItem('timesoul_' + slot, JSON.stringify(data)); } catch (e) {} }
-function readSlot(slot) { try { const s = localStorage.getItem('timesoul_' + slot); if (s) return JSON.parse(s); } catch (e) {} return MEM_SAVES[slot] || null; }
+// v0.11.0 save folders: each slot ('echo', 'slot1'…'slot3') is a folder holding its SAVE_FOLDERS.keep newest saves, newest first.
+// A save from before v0.11.0 (a single object) reads as a folder of one.
+function readFolder(slot) { let v = null; try { const s = localStorage.getItem('timesoul_' + slot); if (s) v = JSON.parse(s); } catch (e) {} if (v === null) v = MEM_SAVES[slot] || null;
+  return !v ? [] : Array.isArray(v) ? v : [v]; }
+function writeFolder(slot, list) { MEM_SAVES[slot] = list;
+  for (let n = list.length; n >= 1; n--) { try { localStorage.setItem('timesoul_' + slot, JSON.stringify(list.slice(0, n))); return; } catch (e) {} } }   // storage full: keep fewer old saves
+function writeSlot(slot, data, replace) { const L = readFolder(slot); if (replace && L.length) L[0] = data; else L.unshift(data); writeFolder(slot, L.slice(0, SAVE_FOLDERS.keep)); }
+function readSlot(slot) { return readFolder(slot)[0] || null; }
 function snapshot(pos) {
   const p = G.player;
   return JSON.parse(JSON.stringify({ v:VERSION, ts:Date.now(), loc:G.map.key, x:pos ? pos.x : p.x, y:pos ? pos.y : p.y, hp:p.hp, charges:p.charges, gold:G.gold, inv:G.inv, equip:G.equip,
@@ -3699,12 +3890,13 @@ function restore(s, rewind) {
   if (s.equip && ITEM_ALIAS[s.equip.weapon]) s.equip.weapon = ITEM_ALIAS[s.equip.weapon];
   G.flags = { ...s.flags, ...keepHints }; G.inv = s.inv; G.equip = s.equip; G.gold = s.gold; G.mapState = s.mapState; G.playtime = s.playtime; G.stats = s.stats || { rewinds:0, kills:0 };
   if (rewind) { G.stats = keepStats; G.stats.rewinds++; G.playtime = keepTime; }
-  if (!rewind && (G.flags.home || {}).storage) for (const sl of [...G.inv]) { const c = capOf(sl.id); if (sl.n > c) { const extra = sl.n - c; sl.n = c; sendToStorage(sl.id, extra); } }   // old saves over the cap
+  // (v0.10.0 moved draughts over the cap to the Storage Room on load; v0.11.0 leaves an old save's extras alone until used)
   G.player = newPlayer(); recalcStats(false);
-  enterMap(s.loc, { x:s.x, y:s.y }, { noEcho:true });
+  const dk = /^[a-z]+:\d+$/.test(s.loc) && !/^(cave|arena):/.test(s.loc), ms0 = (s.mapState || {})[s.loc];
+  enterMap(s.loc, dk && (!ms0 || ms0.layout !== DUNGEON_GRID.layout) ? 'start' : { x:s.x, y:s.y }, { noEcho:true });   // v0.11.0: a spot in an old corridor layout means nothing now
   const p = G.player; p.hp = rewind ? Math.max(s.hp, Math.round(p.maxHp * 0.6)) : s.hp; p.hp = Math.min(p.hp, p.maxHp); p.charges = Math.min(s.charges, p.maxCharges);
   // The live game must not share objects with the stored Echo, or drinking a potion (or any change) would rewrite it.
-  G.echo = JSON.parse(JSON.stringify(s)); writeSlot('echo', G.echo);
+  G.echo = JSON.parse(JSON.stringify(s)); if (!rewind) writeSlot('echo', G.echo);
   G.mode = 'play';
 }
 // Saves from an older world layout: move world positions and awakened world anchors, and copy the explored map across.
@@ -3757,7 +3949,7 @@ function leaveArena(won) {
   enterMap('world', { x:f.x, y:f.y }, { noEcho:true }); showBanner(won ? 'The echo is laid to rest' : 'The echo fades', ''); if (!won) toast('Only an echo. Ambrose catches you as you stumble back.');
 }
 // Delete every save (Echo and Threads) that belongs to this run.
-function eraseRun() { for (const k of ['echo', 'slot1', 'slot2', 'slot3']) { const s = readSlot(k); if (s && s.flags && s.flags.runId === G.flags.runId) clearSlot(k); } G.echo = null; }
+function eraseRun() { for (const k of ['echo', 'slot1', 'slot2', 'slot3']) { const L = readFolder(k).filter(s => !(s.flags && s.flags.runId === G.flags.runId)); if (L.length) writeFolder(k, L); else clearSlot(k); } G.echo = null; }
 function clearSlot(k) { delete MEM_SAVES[k]; try { localStorage.removeItem('timesoul_' + k); } catch (e) {} }
 function mastersDefeated() { return [...SEAL_ORDER, 'sanctum', 'castle'].filter(d => G.flags['cleared_' + d]).length; }
 function rewindFromDeath() {
@@ -3766,7 +3958,7 @@ function rewindFromDeath() {
 }
 
 function resetRun() {
-  G.flags = {}; G.inv = []; G.equip = { weapon:'rusty_sword', armor:'tunic' }; G.gold = 0; G.mapState = {}; G.playtime = 0; G.stats = { rewinds:0, kills:0 };
+  G.flags = {}; G.inv = []; G.equip = { weapon:'rusty_sword', armor:'tunic', trinkets:[] }; G.gold = 0; G.mapState = {}; G.playtime = 0; G.stats = { rewinds:0, kills:0 };
   G.player = newPlayer(); G.echo = null; G.deaths = {}; G.worldMap = null; G.worldSeen = null; G.region = null; G.floorSeen = {}; G.floorCache = {};
 }
 function playerLook() { return { ...CHARACTER.default, ...(G.flags.look || {}) }; }
@@ -3946,9 +4138,26 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.delta
 let AC = null, NOISE = null; const sfxLast = {};
 function ensureAudio() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); NOISE = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch (e) { AC = null; } }
+// v0.11.0: one voice of a layered sound (SFX[...].parts). Clock ticks, reversed swells and echoing repeats.
+function playPart(P, t0) {
+  try {
+    if (P.tick) { let at = t0, gap = P.every || 0.05; for (let i = 0; i < (P.n || 1); i++) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square';
+        o.frequency.setValueAtTime(P.f || 2600, at); o.frequency.exponentialRampToValueAtTime((P.f || 2600) * 0.6, at + 0.012); g.gain.setValueAtTime(P.v || 0.04, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.014);
+        o.connect(g).connect(AC.destination); o.start(at); o.stop(at + 0.02); at += gap; gap *= P.accel || 1; } return; }
+    const reps = P.echo ? P.echo.n + 1 : 1;
+    for (let r = 0; r < reps; r++) { const t = t0 + (P.echo ? r * P.echo.gap : 0), v = P.v * (P.echo ? Math.pow(P.echo.decay, r) : 1), o = AC.createOscillator(), g = AC.createGain(); o.type = P.wave || 'sine';
+      o.frequency.setValueAtTime(P.f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, P.f2 || P.f), t + P.d);
+      if (P.rev) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + P.d * 0.95); g.gain.linearRampToValueAtTime(0, t + P.d); }
+      else { g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + P.d); }
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + P.d + 0.02);
+      if (P.noise) { const b = AC.createBufferSource(); b.buffer = NOISE; const ng = AC.createGain(); if (P.rev) { ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(P.noise, t + P.d * 0.95); ng.gain.linearRampToValueAtTime(0, t + P.d); } else { ng.gain.setValueAtTime(P.noise, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + P.d); }
+        b.connect(ng).connect(AC.destination); b.start(t); b.stop(t + P.d + 0.02); } }
+  } catch (e) {}
+}
 function sfx(n) {
   if (G.muted || !AC) return; const S = SFX[n]; if (!S) return; const t = AC.currentTime;
   if (sfxLast[n] && t - sfxLast[n] < 0.03) return; sfxLast[n] = t;
+  if (S.parts) { for (const P of S.parts) playPart(P, t + (P.at || 0)); return; }
   try { const o = AC.createOscillator(), g = AC.createGain(); o.type = S.wave; o.frequency.setValueAtTime(S.f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, S.f2), t + S.d);
     g.gain.setValueAtTime(S.v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + S.d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + S.d + 0.02);
     if (S.noise) { const b = AC.createBufferSource(); b.buffer = NOISE; const ng = AC.createGain(); ng.gain.setValueAtTime(S.noise, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + S.d); b.connect(ng).connect(AC.destination); b.start(t); b.stop(t + S.d); } } catch (e) {}
@@ -3974,6 +4183,18 @@ function updateMessages(dt) {
 // =====================================================================
 const UI = { buttons:[] };
 const FONT = '"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';
+const TITLE_FONT = '"Trajan Pro","Cinzel","Palatino Linotype","Book Antiqua",Georgia,serif';   // v0.12.0: for save-folder titles
+// v0.12.0: a save row — the Thread's name in a title face, its details on their own line beneath (no more overlapping text)
+function titleRow(c, x, y, w, h, title, sub, cb, opt = {}) {
+  const hov = inRect(x, y, w, h) && !opt.disabled;
+  c.fillStyle = opt.disabled ? 'rgba(40,36,50,0.7)' : hov ? 'rgba(255,211,106,0.2)' : 'rgba(30,24,44,0.9)'; roundRect(c, x, y, w, h, 6); c.fill();
+  c.strokeStyle = opt.disabled ? 'rgba(120,110,130,0.4)' : hov ? '#ffd36a' : 'rgba(255,211,106,0.45)'; roundRect(c, x + 0.5, y + 0.5, w - 1, h - 1, 6); c.stroke();
+  c.save(); c.font = `bold ${opt.size || 17}px ${TITLE_FONT}`; try { c.letterSpacing = '1.5px'; } catch (e) {}
+  c.fillStyle = opt.disabled ? '#77707f' : hov ? '#fff4d0' : '#ffe6a0'; c.fillText(title.toUpperCase(), x + 14, y + 22); c.restore();
+  if (sub) { c.font = font(13); c.fillStyle = opt.disabled ? '#6a6470' : '#b8ac98'; let s = sub; while (s.length > 4 && c.measureText(s).width > w - 28) s = s.slice(0, -2); if (s !== sub) s = s.trimEnd() + '…'; c.fillText(s, x + 14, y + 40); }
+  if (opt.right) { c.font = font(12, true); c.fillStyle = '#a89c88'; c.textAlign = 'right'; c.fillText(opt.right, x + w - 14, y + 22); c.textAlign = 'left'; }
+  if (!opt.disabled && cb) UI.buttons.push({ x, y, w, h, cb });
+}
 function font(px, bold) { return `${bold ? 'bold ' : ''}${px}px ${FONT}`; }
 function inRect(x, y, w, h) { return Input.mx >= x && Input.mx <= x + w && Input.my >= y && Input.my <= y + h; }
 function panel(c, x, y, w, h, alpha = 0.92) {
@@ -3987,8 +4208,9 @@ function button(c, x, y, w, h, label, cb, opt = {}) {
   c.fillStyle = opt.disabled ? 'rgba(40,36,50,0.7)' : hov ? 'rgba(255,211,106,0.22)' : 'rgba(30,24,44,0.9)'; roundRect(c, x, y, w, h, 6); c.fill();
   c.strokeStyle = opt.disabled ? 'rgba(120,110,130,0.4)' : hov ? '#ffd36a' : 'rgba(255,211,106,0.45)'; roundRect(c, x + 0.5, y + 0.5, w - 1, h - 1, 6); c.stroke();
   c.fillStyle = opt.disabled ? '#77707f' : hov ? '#fff4d0' : '#e8dcc0'; c.font = font(opt.size || 18); c.textAlign = opt.align || 'center'; c.textBaseline = 'middle';
-  c.fillText(label, opt.align === 'left' ? x + 14 : x + w / 2, y + h / 2 + 1);
-  if (opt.sub) { c.font = font(13); c.fillStyle = '#a89c88'; c.textAlign = 'right'; c.fillText(opt.sub, x + w - 14, y + h / 2 + 1); }
+  c.fillText(label, opt.align === 'left' ? x + 14 : x + w / 2, opt.top ? y + 15 : y + h / 2 + 1);
+  if (opt.sub) { c.font = font(opt.size || 18); const lw = opt.align === 'left' ? c.measureText(label).width + 30 : (w + c.measureText(label).width) / 2 + 8; c.font = font(13);   // never let a right-hand note run into the label
+    let sub = String(opt.sub); while (sub.length > 3 && c.measureText(sub).width > w - lw - 14) sub = sub.slice(0, -2); if (sub !== String(opt.sub)) opt = { ...opt, sub: sub.trimEnd() + '…' }; c.fillStyle = '#a89c88'; c.textAlign = 'right'; c.fillText(opt.sub, x + w - 14, opt.top ? y + 15 : y + h / 2 + 1); }
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   if (!opt.disabled) UI.buttons.push({ x, y, w, h, cb });
   return hov;
@@ -4015,23 +4237,23 @@ function updateDialog(dt, consumed) {
 }
 function shopNodes(who, stock, greet, line) {
   // '@weapons' is Bram's forge: one line of four kinds, or — with several elements unlocked — a submenu per element.
-  const lines = weaponLines(), owned = id => { const I = ITEMS[id]; return (I.kind === 'weapon' || I.kind === 'armor') && hasItem(id); };
+  const lines = weaponLines(), owned = id => { const I = ITEMS[id]; return (I.kind === 'weapon' || I.kind === 'armor' || I.kind === 'trinket') && hasItem(id); };
   const buy = id => () => { const I = ITEMS[id];
     if (countOf(id) >= capOf(id)) { sfx('deny'); return shopNodes(who, stock, `You can't carry more than ${POTION_CAP.max} of those.`, line); }
     if (G.gold < I.price) { sfx('deny'); return shopNodes(who, stock, 'Not enough coin.', line); }
     G.gold -= I.price; addItem(id); sfx('coin');
     if (I.kind === 'weapon') { useItem(findItem(id)); return shopNodes(who, stock, `${I.name}. It's in your hands — your old one's in your satchel.`, line); }
     return shopNodes(who, stock, `${I.name}. A fine choice.`, line); };
-  const itemChoice = id => ({ label: `${ITEMS[id].name} — ${ITEMS[id].price}g` + (ITEMS[id].kind === 'weapon' ? `   (${weaponStatLine(ITEMS[id])})` : '') + (capOf(id) < Infinity ? `   (carrying ${countOf(id)} / ${capOf(id)})` : ''), fn: buy(id) });
+  const itemChoice = id => { const I = ITEMS[id]; return { label: `${I.name} — ${I.price}g`, detail: [I.kind === 'weapon' ? weaponStatLine(I) : I.kind === 'trinket' || I.ward ? I.desc : '', capOf(id) < Infinity ? `carrying ${countOf(id)} / ${capOf(id)}` : ''].filter(Boolean).join(' · '), fn: buy(id) }; };
   const armours = () => unlockedElements().map(el => el + '_armor').filter(id => ITEMS[id] && !owned(id));
-  if (line === 'armour') return [{ who, text: greet + `  (Gold: ${G.gold})`, choices: [ ...armours().map(id => ({ ...itemChoice(id), label:`${ITEMS[id].name} — ${ITEMS[id].price}g   (${ITEMS[id].desc})` })), { label:'Back', fn: () => shopNodes(who, stock, 'Anything else?') } ] }];
+  if (line === 'armour') return [{ who, text: greet + `  (Gold: ${G.gold})`, choices: [ ...armours().map(itemChoice), { label:'Back', fn: () => shopNodes(who, stock, 'Anything else?') } ] }];
   if (line !== undefined) { const L = lines[line];
     return [{ who, text: greet + `  (Gold: ${G.gold})`, choices: [ ...L.ids.filter(id => !owned(id)).map(itemChoice), { label:'Back', fn: () => shopNodes(who, stock, 'Anything else?') } ] }]; }
   const choices = [];
   for (const st of stock) {
-    if (st === '@armour') { if (armours().length) choices.push({ label:'Elemental armour ›   (half damage from creatures of that element)', fn: () => shopNodes(who, stock, 'Forged to drink the very heat — or cold — that made it.', 'armour') }); continue; }
+    if (st === '@armour') { if (armours().length) choices.push({ label:'Elemental armour ›', detail:'Half damage from creatures of that element', fn: () => shopNodes(who, stock, 'Forged to drink the very heat — or cold — that made it.', 'armour') }); continue; }
     if (st === '@weapons') { if (lines.length === 1) lines[0].ids.filter(id => !owned(id)).forEach(id => choices.push(itemChoice(id)));
-      else lines.forEach((L, i) => choices.push({ label: `${L.label} weapons ›   (${ELEMENTS[Object.keys(ELEMENTS).find(k => ELEMENTS[k].name === L.label)].note})`, fn: () => shopNodes(who, stock, `${L.label} steel. Which shape?`, i) }));
+      else lines.forEach((L, i) => choices.push({ label: `${L.label} weapons ›`, detail: ELEMENTS[Object.keys(ELEMENTS).find(k => ELEMENTS[k].name === L.label)].note, fn: () => shopNodes(who, stock, `${L.label} steel. Which shape?`, i) }));
       continue; }
     const id = typeof st === 'string' ? st : G.flags[st.requires] ? st.item : null; if (id && !owned(id)) choices.push(itemChoice(id));
   }
@@ -4051,11 +4273,17 @@ function drawDialog(c) {
   const d = G.dlg; if (!d) return; const n = d.nodes[d.i], S = SPEAKERS[n.who];
   const ch = n.choices && d.chars >= n.text.length ? n.choices.length : 0;
   c.font = font(18); const lines = wrap(c, n.text.slice(0, Math.floor(d.chars)), 560);
-  const h = 130 + ch * 36, x = 110, y = VH - 18 - h, w = 740;
+  // v0.11.0: a choice's details go on their own lines under its name, so long item text never runs off the box.
+  const CW = 580, rows = ch ? n.choices.map((o, i) => { let main = `${i + 1}. ${o.label}`, det = o.detail || '';
+      c.font = font(16); if (!det && c.measureText(main).width > CW - 28) { const k = main.indexOf('   ('); if (k > 0) { det = main.slice(k + 4).replace(/\)\s*$/, ''); main = main.slice(0, k); } }
+      c.font = font(13); const dl = det ? wrap(c, det, CW - 40).slice(0, 3) : []; return { o, main, dl, h: 30 + dl.length * 16 }; }) : [];
+  const chH = rows.reduce((a, r) => a + r.h + 6, 0);
+  const h = 130 + chH, x = 110, y = Math.max(8, VH - 18 - h), w = 740;
   panel(c, x, y, w, h); drawPortrait(c, n.who, x + 16, y + 16, 92);
   c.font = font(17, true); c.fillStyle = S.color; c.fillText(S.name, x + 126, y + 34);
   c.font = font(18); c.fillStyle = '#efe6d2'; lines.forEach((l, i) => c.fillText(l, x + 126, y + 60 + i * 24));
-  if (ch) n.choices.forEach((o, i) => button(c, x + 126, y + 110 + i * 36 - (lines.length > 2 ? 0 : 12), 580, 30, `${i + 1}. ${o.label}`, () => chooseOption(o), { align:'left', size:16 }));
+  if (ch) { let yy = y + 110 - (lines.length > 2 ? 0 : 12); for (const r of rows) { button(c, x + 126, yy, CW, r.h, r.main, () => chooseOption(r.o), { align:'left', size:16, top:true });
+      c.font = font(13); c.fillStyle = '#b8ac98'; r.dl.forEach((l, j) => c.fillText(l, x + 126 + 30, yy + 34 + j * 16)); yy += r.h + 6; } }
   else if (d.chars >= n.text.length) { c.fillStyle = `rgba(255,211,106,${0.5 + Math.sin(G.time * 5) * 0.4})`; c.beginPath(); c.moveTo(x + w - 30, y + h - 26); c.lineTo(x + w - 18, y + h - 20); c.lineTo(x + w - 30, y + h - 14); c.fill(); }
 }
 
@@ -4217,6 +4445,8 @@ function drawWorld(c) {
   if (G.hurtFlash > 0) { c.fillStyle = `rgba(200,20,20,${G.hurtFlash * 0.4})`; c.fillRect(0, 0, VW, VH); }
   // floaters + prompts (screen space, above darkness)
   const S = (x, y) => [(x - cx) * Z, (y - cy) * Z];
+  if (p.tshield) { const [wx, wy] = S(p.x, p.y - 14); c.strokeStyle = `rgba(160,230,255,${0.35 + Math.sin(G.time * 6) * 0.15})`; c.lineWidth = 2; c.beginPath(); c.arc(wx, wy, 24 * Z, 0, 7); c.stroke(); c.lineWidth = 1; }
+  for (const zp of G.zaps || []) { const [a1, b1] = S(zp.x0, zp.y0), [a2, b2] = S(zp.x1, zp.y1); c.strokeStyle = `rgba(255,240,140,${zp.t * 5})`; c.lineWidth = 2; c.beginPath(); c.moveTo(a1, b1); for (let k = 1; k < 6; k++) c.lineTo(lerp(a1, a2, k / 6) + rand(-6, 6), lerp(b1, b2, k / 6) + rand(-6, 6)); c.lineTo(a2, b2); c.stroke(); c.lineWidth = 1; }
   for (const sl of G.slashes || []) { const k = sl.t / sl.max, [ax, ay] = S(sl.x, sl.y), [bx2, by2] = S(sl.x + sl.ux * sl.len, sl.y + sl.uy * sl.len), nx = -sl.uy * sl.w / 2 * Z * k, ny = sl.ux * sl.w / 2 * Z * k;
     c.globalAlpha = Math.min(1, k * 1.6); c.fillStyle = 'rgba(30,10,50,0.85)'; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx2 + nx * 0.2, by2 + ny * 0.2); c.lineTo(bx2 - nx * 0.2, by2 - ny * 0.2); c.closePath();
     c.moveTo(ax + nx, ay + ny); c.lineTo(bx2, by2); c.lineTo(ax - nx, ay - ny); c.closePath(); c.fill();
@@ -4322,7 +4552,7 @@ function drawLighting(c, cx, cy) {
   const Z = G.zoom || 1;
   const L = (x, y, r, s = 1) => { const sx = (x - cx) * Z, sy = (y - cy) * Z; r *= Z; if (sx < -r || sy < -r || sx > VW + r || sy > VH + r) return;
     const g = lctx.createRadialGradient(sx, sy, 0, sx, sy, r); g.addColorStop(0, `rgba(0,0,0,${s})`); g.addColorStop(0.55, `rgba(0,0,0,${s * 0.65})`); g.addColorStop(1, 'rgba(0,0,0,0)'); lctx.fillStyle = g; lctx.beginPath(); lctx.arc(sx, sy, r, 0, 7); lctx.fill(); };
-  L(p.x, p.y, (th.light + (p.enh > 0 ? ENHANCED.lightBonus : 0)) * (1 - night * (1 - D.nightLight)));
+  L(p.x, p.y, (th.light + (p.enh > 0 ? ENHANCED.lightBonus : 0)) * (1 - night * (1 - D.nightLight)) * (m.layout ? DUNGEON_GRID.light : 1));
   for (const l of m.lights) L(l.x, l.lantern ? l.y - 40 : l.y, l.r * (0.95 + Math.sin(G.time * 9 + l.x) * 0.04), 0.9);
   for (const e of m.entities) { const ET = ENTITY_TYPES[e.type]; if (ET.light && !(e.type === 'gate' && !gateOpen(e.dungeon))) L(e.x, e.y, ET.light, 0.85); }
   for (const pr of G.projectiles) L(pr.x, pr.y, 48, 0.7);
@@ -4341,7 +4571,7 @@ function drawLighting(c, cx, cy) {
 // ---------- Minimap (explored area) ----------
 // Each dungeon floor's explored area is kept in G.floorSeen (saved with the game), so its map can be opened from anywhere.
 function floorSeen(key, len) { G.floorSeen = G.floorSeen || {}; let a = G.floorSeen[key]; if (!a || a.length !== len) a = G.floorSeen[key] = new Uint8Array(len); return a; }
-function miniColor(t) { return t === T.STAIRS_DOWN || t === T.STAIRS_UP ? '#7dffb0' : t === T.LOCKED || t === T.SEALED ? '#ffd36a' : t === T.DOOR ? '#a07040' : 'rgba(200,200,220,0.55)'; }
+function miniColor(t) { return t === T.STAIRS_DOWN || t === T.STAIRS_UP ? '#7dffb0' : t === T.LOCKED || t === T.SEALED ? '#ffd36a' : t === T.KEYDOOR ? '#c8d0dc' : t === T.DOOR ? '#a07040' : 'rgba(200,200,220,0.55)'; }
 function paintMini(mc, m, seen, x, y) { const t = m.tiles[y * m.w + x]; if (!seen[y * m.w + x] || t === T.WALL || t === T.VOID) return; mc.fillStyle = miniColor(t); mc.fillRect(x * 3, y * 3, 3, 3); }
 function updateSeen() {
   const m = G.map; if (m.kind !== 'dungeon' || m.arena) return;
@@ -4486,8 +4716,12 @@ function drawHUD(c) {
   if (G.flags.hasTimesoul) for (let i = 0; i < p.maxCharges; i++) drawIcon(c, 'hourglass', i < p.charges ? '#ffd36a' : '#4a4256', 28 + i * 20, 29, 14);
   drawIcon(c, 'coin', '', 140, 29, 13); c.font = font(15, true); c.fillStyle = '#ffe080'; c.fillText(G.gold, 152, 34);
   // location
-  if (G.map) { c.font = font(16, true); c.textAlign = 'right'; c.fillStyle = '#e8dcc0'; c.fillText(G.map.kind === 'world' ? BIOMES[G.region || 'meadow'].name : G.map.name, VW - 16, 30);
-    if (G.map.kind === 'dungeon' && !G.map.arena && DUNGEONS[G.map.dungeon].floors > 1) { c.font = font(13); c.fillStyle = '#a89c88'; c.fillText('Depth ' + (G.map.floor + 1), VW - 16, 48); } c.textAlign = 'left'; }
+  { const B = TRINKET_BTN, bx = VW - 10 - B.w, by = 6, worn = trinkets().length;   // v0.12.0: the Trinkets button (top right)
+    const lab = `Trinkets ${worn}/${p.maxCharges}`;
+    if (G.mode === 'play') button(c, bx, by, B.w, B.h, lab, () => { G.mode = 'trinkets'; G.trPage = 0; }, { size:14 });
+    else { c.fillStyle = 'rgba(30,24,44,0.9)'; roundRect(c, bx, by, B.w, B.h, 6); c.fill(); c.strokeStyle = 'rgba(255,211,106,0.45)'; roundRect(c, bx + 0.5, by + 0.5, B.w - 1, B.h - 1, 6); c.stroke(); textC(c, lab, bx + B.w / 2, by + 17, 14, '#e8dcc0'); } }
+  if (G.map) { const lx = VW - 22 - TRINKET_BTN.w; c.font = font(16, true); c.textAlign = 'right'; c.fillStyle = '#e8dcc0'; c.fillText(G.map.kind === 'world' ? BIOMES[G.region || 'meadow'].name : G.map.name, lx, 24);
+    if (G.map.kind === 'dungeon' && !G.map.arena && DUNGEONS[G.map.dungeon].floors > 1) { c.font = font(13); c.fillStyle = '#a89c88'; c.fillText('Depth ' + (G.map.floor + 1), lx, 42); } c.textAlign = 'left'; }
   if (G.map.kind === 'dungeon') drawMinimap(c); else if (G.map.kind === 'world') drawWorldMinimap(c); else G.miniRect = null;
   if (G.honedT > 0) { c.font = font(13, true); c.fillStyle = '#e8e8f0'; c.fillText(`Honed ${fmtTime(G.honedT)}`, 20, 64); }
   drawCompass(c);
@@ -4500,7 +4734,7 @@ function drawHUD(c) {
     c.save(); c.translate(VW / 2, oy); c.scale(S, S); c.translate(-VW / 2, -oy);
     // enhanced orb
     const ex = bx - 40, ey = by + 24; c.fillStyle = 'rgba(8,6,14,0.75)'; c.beginPath(); c.arc(ex, ey, 25, 0, 7); c.fill();
-    let frac = 0, col = '#ffd36a'; if (p.enh > 0) frac = p.enh / ENHANCED.duration; else if (p.enhCd > 0) { frac = 1 - p.enhCd / enhCooldown(); col = '#777'; } else frac = 1;
+    let frac = 0, col = '#ffd36a'; if (p.enh > 0) frac = p.enh / enhDuration(); else if (p.enhCd > 0) { frac = 1 - p.enhCd / enhCooldown(); col = '#777'; } else frac = 1;
     c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.arc(ex, ey, 22, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2); c.stroke(); c.lineWidth = 1;
     const ready = p.enh <= 0 && p.enhCd <= 0 && p.charges > 0;
     textC(c, keyOf('enhanced'), ex, ey + 7, keyOf('enhanced').length > 2 ? 12 : 20, p.enh > 0 ? '#fff4c0' : ready ? `rgba(255,211,106,${0.7 + Math.sin(t * 4) * 0.3})` : '#8a8090', true);
@@ -4544,6 +4778,31 @@ function drawHUD(c) {
 // =====================================================================
 //  Inventory
 // =====================================================================
+// v0.12.0: the Trinkets menu — worn slots on top (one per time charge), every trinket you own below. Click to wear or take off.
+function drawTrinkets(c) {
+  c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(0, 0, VW, VH);
+  const p = G.player, x = 110, y = 50, w = 740, h = 500; panel(c, x, y, w, h);
+  textC(c, 'Trinkets', VW / 2, y + 38, 26, '#ffe6a0', true);
+  const worn = trinkets(); textC(c, `Worn ${worn.length} / ${p.maxCharges} — one for each time charge`, VW / 2, y + 60, 14, '#a89c88');
+  let hover = null;
+  for (let i = 0; i < p.maxCharges; i++) { const id = worn[i], I = id && ITEMS[id], S = 54, sx = VW / 2 - (p.maxCharges * (S + 10) - 10) / 2 + i * (S + 10), sy = y + 74, hv = inRect(sx, sy, S, S);
+    c.fillStyle = hv ? 'rgba(255,211,106,0.18)' : 'rgba(0,0,0,0.35)'; roundRect(c, sx, sy, S, S, 8); c.fill(); c.strokeStyle = I ? '#ffd36a' : 'rgba(255,211,106,0.3)'; roundRect(c, sx + 0.5, sy + 0.5, S - 1, S - 1, 8); c.stroke();
+    if (I) { drawIcon(c, I.icon, I.color, sx + S / 2, sy + S / 2, S * 0.62); UI.buttons.push({ x:sx, y:sy, w:S, h:S, cb: () => toggleTrinket(id) }); const cd = (p.tcd || {})[id] || 0;
+      if (cd > 0 && I.trig) { c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(sx + 2, sy + S - 16, S - 4, 14); textC(c, Math.ceil(cd) + 's', sx + S / 2, sy + S - 5, 11, '#e8dcc0', true); }
+      if (hv) hover = I; } }
+  const own = G.inv.filter(s => ITEMS[s.id].kind === 'trinket').map(s => s.id), per = 10, pages = Math.max(1, Math.ceil(own.length / per)); G.trPage = clamp(G.trPage || 0, 0, pages - 1);
+  if (!own.length) textC(c, 'You have no trinkets yet. Dungeon chests hide them, and Odo the merchant sells them in Hollowmere.', VW / 2, y + 200, 15, '#a89c88');
+  own.slice(G.trPage * per, G.trPage * per + per).forEach((id, i) => { const I = ITEMS[id], on = worn.includes(id), cx = x + 24 + (i % 2) * 352, cy = y + 146 + Math.floor(i / 2) * 60, cw = 340, ch = 54, hv = inRect(cx, cy, cw, ch);
+    c.fillStyle = on ? 'rgba(255,211,106,0.16)' : hv ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.3)'; roundRect(c, cx, cy, cw, ch, 6); c.fill(); c.strokeStyle = on ? '#ffd36a' : hv ? 'rgba(255,211,106,0.6)' : 'rgba(255,211,106,0.22)'; roundRect(c, cx + 0.5, cy + 0.5, cw - 1, ch - 1, 6); c.stroke();
+    drawIcon(c, I.icon, I.color, cx + 26, cy + 27, 30);
+    c.font = font(16, true); c.fillStyle = '#ffe6a0'; c.fillText(I.name, cx + 50, cy + 20);
+    c.font = font(11, true); c.fillStyle = I.trig ? '#9fe6ff' : '#b8ac98'; c.textAlign = 'right'; c.fillText(on ? 'WORN' : I.trig ? 'TRIGGERED' : 'ALWAYS ON', cx + cw - 10, cy + 18); c.textAlign = 'left';
+    c.font = font(12); c.fillStyle = '#d8ccb8'; wrap(c, I.desc, cw - 60).slice(0, 2).forEach((l, j) => c.fillText(l, cx + 50, cy + 36 + j * 14));
+    UI.buttons.push({ x:cx, y:cy, w:cw, h:ch, cb: () => toggleTrinket(id) }); });
+  if (pages > 1) { button(c, x + 24, y + h - 46, 90, 28, '‹ Prev', () => { G.trPage--; }, { size:14, disabled: G.trPage === 0 }); button(c, x + w - 114, y + h - 46, 90, 28, 'Next ›', () => { G.trPage++; }, { size:14, disabled: G.trPage >= pages - 1 }); textC(c, `${G.trPage + 1} / ${pages}`, VW / 2, y + h - 28, 12, '#a89c88'); }
+  if (hover) textC(c, hover.desc + '  — click to take off', VW / 2, y + 142, 13, '#efe6d2');
+  textC(c, keyOf('trinkets') + ' / Esc — close · Click a trinket to wear it or take it off', VW / 2, y + h - 8, 12, 'rgba(255,255,255,0.4)');
+}
 function drawInventory(c) {
   c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(0, 0, VW, VH);
   const x = 140, y = 60, w = 680, h = 470; panel(c, x, y, w, h);
@@ -4561,15 +4820,17 @@ function drawInventory(c) {
   const stats = [['Health', `${Math.ceil(p.hp)} / ${p.maxHp}`], ['Time charges', G.flags.hasTimesoul ? `${p.charges} / ${p.maxCharges}` : '—'], ['Gold', G.gold], ['Memories', `${bossesDefeated() + (G.flags.cleared_sanctum ? 1 : 0)} / 8`]];
   stats.forEach(([k, v], i) => { c.fillStyle = '#a89c88'; c.fillText(k, x + 30, y + 248 + i * 24); c.fillStyle = '#efe6d2'; c.fillText(String(v), x + 160, y + 248 + i * 24); });
   c.font = font(15, true); c.fillStyle = '#c9b88a'; c.fillText('Relics', x + 30, y + 360);
-  G.inv.filter(s => ITEMS[s.id].kind === 'relic').forEach((s, i) => { const I = ITEMS[s.id]; slotBox(x + 30 + i * 52, y + 372, 46, I, null, { name:I.name, desc:I.desc }); });
+  G.inv.filter(s => ITEMS[s.id].kind === 'relic').forEach((s, i) => { const I = ITEMS[s.id]; slotBox(x + 30 + i * 30, y + 370, 28, I, null, { name:I.name, desc:I.desc }); });
+  button(c, x + 30, y + 414, 200, 30, `Trinkets ›  (${trinkets().length} / ${p.maxCharges} worn)`, () => { G.mode = 'trinkets'; G.trPage = 0; }, { size:14 });   // v0.12.0: trinkets have their own menu
   // grid
   const gx = x + 300, gy = y + 66, S = 56, cols = 6; c.font = font(15, true); c.fillStyle = '#c9b88a'; c.fillText('Items', gx, gy - 6);
-  const items = G.inv.filter(s => ITEMS[s.id].kind !== 'relic');
+  const items = G.inv.filter(s => ITEMS[s.id].kind !== 'relic' && ITEMS[s.id].kind !== 'trinket');
   for (let i = 0; i < 24; i++) { const sx = gx + (i % cols) * (S + 6), sy = gy + Math.floor(i / cols) * (S + 6), s = items[i], I = s && ITEMS[s.id];
-    slotBox(sx, sy, S, I, s ? () => { useItem(s); } : null, s ? { name:itemLabel(s), desc:(I.kind === 'weapon' ? weaponStatLine(I) + '. ' : '') + I.desc + (I.kind === 'consumable' ? '  — click to use' : I.kind === 'weapon' || I.kind === 'armor' ? '  — click to equip' : '') } : null);
+    slotBox(sx, sy, S, I, s ? () => { useItem(s); } : null, s ? { name:itemLabel(s), desc:(I.kind === 'weapon' ? weaponStatLine(I) + '. ' : '') + I.desc + (I.kind === 'consumable' ? '  — click to use' : I.kind === 'weapon' || I.kind === 'armor' ? '  — click to equip' : I.kind === 'trinket' ? '  — click to wear' : '') } : null);
     if (s && s.n > 1) { c.font = font(13, true); c.fillStyle = '#fff'; c.textAlign = 'right'; c.fillText(s.n, sx + S - 5, sy + S - 6); c.textAlign = 'left'; } }
-  if (hover) { c.fillStyle = 'rgba(0,0,0,0.35)'; roundRect(c, gx, y + h - 82, 360, 62, 6); c.fill(); c.font = font(16, true); c.fillStyle = '#ffe6a0'; c.fillText(hover.name, gx + 12, y + h - 58);
-    c.font = font(14); c.fillStyle = '#d8ccb8'; wrap(c, hover.desc, 336).slice(0, 2).forEach((l, i) => c.fillText(l, gx + 12, y + h - 38 + i * 17)); }
+  if (hover) { c.font = font(14); const hl = wrap(c, hover.desc, 352).slice(0, 4), bh = 30 + hl.length * 17;   // name, then its description wrapped beneath it
+    c.fillStyle = 'rgba(0,0,0,0.45)'; roundRect(c, gx, y + h - 20 - bh, 376, bh, 6); c.fill(); c.font = font(16, true); c.fillStyle = '#ffe6a0'; c.fillText(hover.name, gx + 12, y + h - bh + 2);
+    c.font = font(14); c.fillStyle = '#d8ccb8'; hl.forEach((l, i) => c.fillText(l, gx + 12, y + h - bh + 22 + i * 17)); }
   textC(c, 'E / Esc — close', x + w / 2, y + h - 8, 12, 'rgba(255,255,255,0.4)');
 }
 
@@ -4689,15 +4950,26 @@ function drawSilent(c) {
   c.globalAlpha = 1;
   if (G.deadT > 1) button(c, VW / 2 - 110, 470, 220, 38, 'Return to Title', () => { G.mode = 'title'; });
 }
+// v0.11.0: a folder's saves, newest first. pick(s) loads one.
+function drawFolder(c, k, label, y0, pick, back) {
+  const L = readFolder(k); textC(c, `${label} — ${L.length} save${L.length === 1 ? '' : 's'} (newest first)`, VW / 2, y0, 16, '#efe6d2');
+  L.forEach((s, i) => titleRow(c, 190, y0 + 14 + i * 50, 580, 46, i === 0 ? 'Newest' : `${i + 1} saves ago`, slotInfo(s), () => pick(s), { size:15 }));
+  if (!L.length) textC(c, 'Empty.', VW / 2, y0 + 40, 15, '#a89c88');
+  button(c, VW / 2 - 70, y0 + 14 + SAVE_FOLDERS.keep * 50 + 2, 140, 30, 'Back', back, { size:15 });
+}
+const FOLDERS = () => [['echo', 'Echoes'], ...THREADS];
+function folderSub(k) { const L = readFolder(k); return L.length ? `Newest: ${slotInfo(L[0])}` : 'Empty'; }
+function folderCount(k) { const n = readFolder(k).length; return n ? `${n} save${n > 1 ? 's' : ''}` : ''; }
 function drawLoad(c) {
-  panel(c, 160, 220, 640, 330); textC(c, 'Threads of Time', VW / 2, 258, 24, '#ffe6a0', true);
-  const rows = [['echo', 'Last Echo'], ...THREADS];
-  rows.forEach(([k, label], i) => { const s = readSlot(k); button(c, 190, 280 + i * 54, 580, 44, label, () => { if (s) restore(s); }, { align:'left', disabled:!s, sub: slotInfo(s), size:17 }); });
-  button(c, VW / 2 - 70, 500, 140, 34, 'Back', () => { G.mode = 'title'; }, { size:16 });
+  panel(c, 160, 150, 640, 400); textC(c, 'Threads of Time', VW / 2, 188, 24, '#ffe6a0', true);
+  if (G.loadFolder) { const [k, label] = FOLDERS().find(f => f[0] === G.loadFolder); drawFolder(c, k, label, 222, s => { G.loadFolder = null; restore(s); }, () => { G.loadFolder = null; }); return; }
+  textC(c, 'Each folder keeps its ' + SAVE_FOLDERS.keep + ' newest saves. Open one to choose.', VW / 2, 214, 13, '#a89c88');
+  FOLDERS().forEach(([k, label], i) => { const n = readFolder(k).length; titleRow(c, 190, 232 + i * 58, 580, 50, label, folderSub(k), () => { G.loadFolder = k; }, { disabled:!n, right: folderCount(k) }); });
+  button(c, VW / 2 - 70, 506, 140, 34, 'Back', () => { G.mode = 'title'; }, { size:16 });
 }
 function drawAnchorMenu(c) {
   const M = G.menu || (G.menu = {});
-  c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(0, 0, VW, VH); panel(c, 160, 120, 640, 370);
+  c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(0, 0, VW, VH); panel(c, 160, 120, 640, 410);
   textC(c, 'Time Anchor', VW / 2, 162, 26, '#ffe6a0', true); textC(c, diff().anchorHeal ? 'You rest. Health and charges restored.' : 'Charges restored. The corrupted Timesoul cannot mend you.', VW / 2, 188, 15, diff().anchorHeal ? '#c9b88a' : '#d8a0d0');
   if (M.confirm) {
     textC(c, M.confirm.text, VW / 2, 270, 19, '#efe6d2', true);
@@ -4725,14 +4997,16 @@ function drawAnchorMenu(c) {
     return;
   }
   const saving = M.tab === 'save';
-  textC(c, saving ? 'Choose a thread to hold this moment in:' : 'Choose a thread to return to:', VW / 2, 224, 16, '#efe6d2');
-  THREADS.forEach(([k, label], i) => { const s = readSlot(k);
-    button(c, 190, 240 + i * 54, 580, 44, label, () => {
+  const back = () => { M.folder = null; }, load = (s, label) => { M.confirm = { text:`Return to this moment in ${label}?`, sub:'Anything since your last save in this timeline will be lost.', fn: () => { M.folder = null; restore(s); sfx('recall'); showBanner('The thread is rewoven', ''); } }; };
+  if (!saving && M.folder) { const [k, label] = FOLDERS().find(f => f[0] === M.folder); drawFolder(c, k, label, 206, s => load(s, label), back); return; }
+  textC(c, saving ? `Choose a thread to hold this moment in (each keeps its ${SAVE_FOLDERS.keep} newest):` : 'Choose a folder to return to:', VW / 2, 224, 15, '#efe6d2');
+  (saving ? THREADS : FOLDERS()).forEach(([k, label], i) => { const n = readFolder(k).length;
+    titleRow(c, 190, 234 + i * 50, 580, 46, label, folderSub(k), () => {
       if (saving) { const doSave = () => { writeSlot(k, snapshot()); echo(); sfx('save'); M.tab = null; M.msg = `Moment held in ${label}.`; };
-        if (s) M.confirm = { text:`Overwrite ${label}?`, sub: slotInfo(s), fn: doSave }; else doSave(); }
-      else if (s) M.confirm = { text:`Return to ${label}?`, sub:'Anything since your last save in this timeline will be lost.', fn: () => { restore(s); sfx('recall'); showBanner('The thread is rewoven', ''); } };
-    }, { align:'left', sub: slotInfo(s), size:17, disabled: !saving && !s }); });
-  button(c, VW / 2 - 70, 420, 140, 32, 'Back', () => { M.tab = null; }, { size:15 });
+        if (n >= SAVE_FOLDERS.keep) M.confirm = { text:`${label} is full.`, sub:`Saving here drops its oldest save (${slotInfo(readFolder(k)[n - 1])}).`, fn: doSave }; else doSave(); }
+      else if (n) M.folder = k;
+    }, { size:15, disabled: !saving && !n, right: folderCount(k) }); });
+  button(c, VW / 2 - 70, 444, 140, 30, 'Back', () => { M.tab = null; M.folder = null; }, { size:15 });
 }
 function drawPause(c) {
   c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(0, 0, VW, VH); panel(c, VW / 2 - 170, 160, 340, 320); textC(c, 'Paused', VW / 2, 202, 28, '#ffe6a0', true);
@@ -4798,6 +5072,7 @@ function update(dt) {
       G.playtime += dt; updatePlay(dt); break;
     case 'dialog': updateDialog(dt, consumed); break;
     case 'inventory': if (kp('satchel') || Input.pressed.has('escape')) G.mode = 'play'; break;
+    case 'trinkets': if (kp('trinkets') || Input.pressed.has('escape')) G.mode = 'play'; break;
     case 'journal': if (kp('journal') || Input.pressed.has('escape')) G.mode = 'play';
       if (G.journalTab === 'lore') { const d = Input.wheel * 48 + ((kd('down') || Input.down.arrowdown) ? 420 * dt : 0) - ((kd('up') || Input.down.arrowup) ? 420 * dt : 0);
         G.loreScroll = clamp((G.loreScroll || 0) + d, 0, G.loreMax || 0); }
@@ -4840,7 +5115,7 @@ function updatePlay(dt) {
   const ox = p.x + Math.cos(G.time * (p.enh > 0 ? 3 : 1.2)) * (p.enh > 0 ? 26 : 18), oy = p.y - 22 + Math.sin(G.time * (p.enh > 0 ? 3 : 2)) * (p.enh > 0 ? 14 : 4);
   if (G.orb) { G.orb.x = lerp(G.orb.x, ox, Math.min(1, dt * 5)); G.orb.y = lerp(G.orb.y, oy, Math.min(1, dt * 5)); }
   const zt = targetZoom(); if (Math.abs((G.zoom || 1) - zt) > 0.002) G.zoom = lerp(G.zoom || 1, zt, Math.min(1, dt * 4)); else G.zoom = zt;
-  const ct = cameraTarget(); G.cam.x = lerp(G.cam.x, ct.x, Math.min(1, dt * 10)); G.cam.y = lerp(G.cam.y, ct.y, Math.min(1, dt * 10));
+  const ct = cameraTarget(), cs = G.map && G.map.layout ? DUNGEON_GRID.scroll : 10; G.cam.x = lerp(G.cam.x, ct.x, Math.min(1, dt * cs)); G.cam.y = lerp(G.cam.y, ct.y, Math.min(1, dt * cs));
   G.shake = Math.max(0, G.shake - dt * 30); G.hurtFlash = Math.max(0, (G.hurtFlash || 0) - dt); G.stillFx = Math.max(0, (G.stillFx || 0) - dt);
   updatePuzzles(dt); updateSeen(); updateCamps(); updateNpcs(dt); updateKeySense(); updateVolcano(dt); updateRegion(dt); updateWorldSeen();
 }
@@ -4859,6 +5134,7 @@ function draw() {
       if (G.mode === 'dialog') drawDialog(ctx);
       else if (G.mode === 'inventory') drawInventory(ctx);
       else if (G.mode === 'journal') drawJournal(ctx);
+      else if (G.mode === 'trinkets') drawTrinkets(ctx);
       else if (G.mode === 'map') drawMapScreen(ctx, false);
       else if (G.mode === 'pause') drawPause(ctx);
       else if (G.mode === 'anchor') drawAnchorMenu(ctx);
