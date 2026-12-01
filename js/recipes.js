@@ -1,5 +1,5 @@
 /* MatchaSMP recipe viewer.
-   Data: /assets/recipes/recipes.json (generated from the survival-rework datapack), icons: /assets/recipes/items.png.
+   Data: /assets/recipes/recipes.json (generated from the survival-rework datapack), icons: /assets/recipes/items.webp.
    State lives in the URL hash so searches can be shared: #q=steel&s=blast&make=<item>&use=<item> */
 (function () {
   'use strict';

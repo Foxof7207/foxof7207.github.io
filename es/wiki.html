@@ -37,22 +37,26 @@
 }
   </script>
 <script defer src="https://u.crbo.dev/script.js" data-website-id="2aae1459-9c84-422e-a850-317547da79fc" data-exclude-hash="true"></script>
-  <script defer src="https://u.crbo.dev/recorder.js" data-website-id="2aae1459-9c84-422e-a850-317547da79fc"></script>
+  <script defer src="/js/click-tracking.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Ir al contenido</a>
   <header class="nav">
     <div class="nav-inner">
-      <nav class="nav-links left" aria-label="Comunidad">
-        <span class="lang-switch" role="group" aria-label="Idioma">
+      <nav class="nav-links left" aria-label="Navegación principal">
+        <details class="lang-switch">
+          <summary aria-label="Idioma: ES">ES</summary>
+          <div class="lang-options">
           <a href="/wiki.html" hreflang="en" lang="en" aria-current="false">EN</a>
           <a href="/fr/wiki.html" hreflang="fr" lang="fr" aria-current="false">FR</a>
           <a href="/de/wiki.html" hreflang="de" lang="de" aria-current="false">DE</a>
           <a href="/es/wiki.html" hreflang="es" lang="es" aria-current="true">ES</a>
-        </span>
-        <a href="https://modrinth.com/server/gilly-smp" rel="noopener" target="_blank"><i class="ic" style="--i:url(/assets/icons/modrinth.svg)" aria-hidden="true"></i> Modrinth</a>
+
+          </div>
+        </details>
+        <a href="https://modrinth.com/server/matcha-smp-eu" rel="noopener" target="_blank"><i class="ic" style="--i:url(/assets/icons/modrinth.svg)" aria-hidden="true"></i> Modrinth</a>
         <a href="https://discord.gg/QjfVSgzDNe" rel="noopener" target="_blank"><i class="ic" style="--i:url(/assets/icons/discord.svg)" aria-hidden="true"></i> Discord</a>
-        <a href="https://gillysmp.craftingstore.net/" rel="noopener" target="_blank"><i class="ic" style="--i:url(/assets/icons/shopping-bag.svg)" aria-hidden="true"></i> Tienda</a>
+        <a href="https://shop.matchasmp.eu/" rel="noopener" target="_blank"><i class="ic" style="--i:url(/assets/icons/shopping-bag.svg)" aria-hidden="true"></i> Tienda</a>
       </nav>
       <a class="brand" href="/es/">
         <span>Matcha<b>SMP</b></span>
@@ -60,8 +64,9 @@
       <nav class="nav-links right" aria-label="Recursos">
         <a href="/es/recipes.html"><i class="ic" style="--i:url(/assets/icons/hammer.svg)" aria-hidden="true"></i> Recetas</a>
         <a href="/es/advancements.html"><i class="ic" style="--i:url(/assets/icons/sprout.svg)" aria-hidden="true"></i> Logros</a>
+
         <a href="/es/wiki.html" aria-current="page"><i class="ic" style="--i:url(/assets/icons/book-open.svg)" aria-hidden="true"></i> Wiki</a>
-        <a href="/es/guides/"><i class="ic" style="--i:url(/assets/icons/globe.svg)" aria-hidden="true"></i> Guías</a>
+        <a class="cta" href="/es/#join">Unirse</a>
       </nav>
       <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false"><i class="ic" style="--i:url(/assets/icons/menu.svg)"></i></button>
     </div>
@@ -147,7 +152,7 @@
           </div>
           <div class="qa"><h3>¿Qué pasa con mis objetos si pierdo un rango?</h3><p>Se quedan en tu cofre de ender. Solo puedes acceder a las filas que permite tu rango actual.</p></div>
           <div class="qa"><h3>¿Cómo veo mi rango?</h3><p>Tu rango aparece delante de tu nombre en el chat y en la lista de jugadores. Los jugadores de Bedrock pueden ver su rango y los límites de cada rango en <code>/menu</code> → <strong>Mi rango</strong>.</p></div>
-          <div class="qa"><h3>¿Cómo consigo un rango?</h3><p>Los rangos los concede el staff. Echa un vistazo a la <a href="https://gillysmp.craftingstore.net/" rel="noopener" target="_blank">tienda</a> y pregunta en <a href="https://discord.gg/QjfVSgzDNe" rel="noopener" target="_blank">Discord</a>: los rangos son una ventaja de comodidad, no de poder.</p></div>
+          <div class="qa"><h3>¿Cómo consigo un rango?</h3><p>Los rangos los concede el staff. Echa un vistazo a la <a href="https://shop.matchasmp.eu/" rel="noopener" target="_blank">tienda</a> y pregunta en <a href="https://discord.gg/QjfVSgzDNe" rel="noopener" target="_blank">Discord</a>: los rangos son una ventaja de comodidad, no de poder.</p></div>
         </article>
 
         <article id="travel">
@@ -244,7 +249,7 @@
 
         <article id="rules">
           <h2>Reglas</h2>
-          <div class="qa"><h3>¿MatchaSMP es pay-to-win?</h3><p>No. La <a href="https://gillysmp.craftingstore.net/" rel="noopener" target="_blank">tienda</a> solo vende mejoras de comodidad y cosméticos.</p></div>
+          <div class="qa"><h3>¿MatchaSMP es pay-to-win?</h3><p>No. La <a href="https://shop.matchasmp.eu/" rel="noopener" target="_blank">tienda</a> solo vende mejoras de comodidad y cosméticos.</p></div>
           <div class="qa"><h3>¿Están permitidas las trampas?</h3><p>No. Funciona un anticheat, y los mods como X-ray, freecam o Wurst están prohibidos. A los jugadores sospechosos se les puede pedir que instalen un mod de verificación.</p></div>
           <div class="qa"><h3>¿Está permitido el PvP?</h3><p>Sí, si es justo. Nada de tp-trapping ni de spawn-killing. Los teletransportes tienen un retardo de 3 segundos que cancelan el movimiento o el daño, así que no puedes teletransportarte para escapar de una pelea.</p></div>
           <div class="qa"><h3>¿Están permitidos el grieving y el robo?</h3><p>No. Primera infracción: una advertencia. Segunda: un baneo temporal.</p></div>
@@ -309,7 +314,7 @@
         <p class="quick-note" id="quick-note">Se requiere Java 26.3.</p>
         <p class="status" id="status" hidden><span class="dot" aria-hidden="true"></span><span id="status-text"></span></p>
       </div>
-      <p class="flex">¿Buscas un objeto concreto? Prueba el <a href="/es/recipes.html">Libro de recetas</a> o la <a href="/es/advancements.html">Guía de logros</a>. <a href="/es/guides/">Explora las guías por tema</a> para preguntas sobre cómo unirse, la supervivencia, los rangos y los comandos.</p>
+      <p class="flex">¿Buscas un objeto concreto? Prueba el <a href="/es/recipes.html">Libro de recetas</a> o la <a href="/es/advancements.html">Guía de logros</a>.</p>
     </div>
   </section>
 
@@ -324,15 +329,14 @@
         <a href="/es/"><i class="ic" style="--i:url(/assets/icons/house.svg)" aria-hidden="true"></i> Inicio</a>
         <a href="/es/#join"><i class="ic" style="--i:url(/assets/icons/gamepad-2.svg)" aria-hidden="true"></i> Cómo unirte</a>
         <a href="/es/wiki.html"><i class="ic" style="--i:url(/assets/icons/book-open.svg)" aria-hidden="true"></i> Wiki</a>
-        <a href="/es/guides/"><i class="ic" style="--i:url(/assets/icons/globe.svg)" aria-hidden="true"></i> Guías</a>
         <a href="/es/recipes.html"><i class="ic" style="--i:url(/assets/icons/book-open.svg)" aria-hidden="true"></i> Libro de recetas</a>
         <a href="/es/advancements.html"><i class="ic" style="--i:url(/assets/icons/sprout.svg)" aria-hidden="true"></i> Guía de logros</a>
       </nav>
       <nav class="f-col" aria-label="Comunidad">
         <h3 class="f-title">Comunidad</h3>
         <a href="https://discord.gg/QjfVSgzDNe" rel="noopener" target="_blank"><i class="ic" style="--i:url(/assets/icons/discord.svg)" aria-hidden="true"></i> Discord</a>
-        <a href="https://modrinth.com/server/gilly-smp" rel="noopener" target="_blank"><i class="ic" style="--i:url(/assets/icons/modrinth.svg)" aria-hidden="true"></i> Modrinth</a>
-        <a href="https://gillysmp.craftingstore.net/" rel="noopener" target="_blank"><i class="ic" style="--i:url(/assets/icons/shopping-bag.svg)" aria-hidden="true"></i> Tienda</a>
+        <a href="https://modrinth.com/server/matcha-smp-eu" rel="noopener" target="_blank"><i class="ic" style="--i:url(/assets/icons/modrinth.svg)" aria-hidden="true"></i> Modrinth</a>
+        <a href="https://shop.matchasmp.eu/" rel="noopener" target="_blank"><i class="ic" style="--i:url(/assets/icons/shopping-bag.svg)" aria-hidden="true"></i> Tienda</a>
       </nav>
     </div>
     <div class="container footer-bottom">

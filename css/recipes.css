@@ -34,7 +34,7 @@
 .rv-tabs button:disabled { opacity: .45; cursor: default; }
 
 /* sprite icons */
-.ico-i { display: inline-block; width: 32px; height: 32px; background-image: url(/assets/recipes/items.png?v=f1d307ee); background-repeat: no-repeat;
+.ico-i { display: inline-block; width: 32px; height: 32px; background-image: url(/assets/recipes/items.webp?v=a859c90c); background-repeat: no-repeat;
   image-rendering: pixelated; flex: none; }
 .ico-i.sm { width: 20px; height: 20px; }
 
@@ -46,17 +46,17 @@
 .rc-title { flex: 1; min-width: 0; font-weight: 600; font-size: .95rem; line-height: 1.25; color: #3f3f3f; background: none; border: 0; padding: 0;
   font-family: inherit; text-align: left; cursor: pointer; }
 .rc-title:hover { text-decoration: underline; }
-.rc-st { display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; color: #555; white-space: nowrap; }
+.rc-st { display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; color: #3f3f3f; white-space: nowrap; }
 .rc-body { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rc-grid { display: grid; gap: 0; }
 .rc-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; }
-.rc-note { font-size: .7rem; color: #555; line-height: 1.1; text-align: center; }
+.rc-note { font-size: .7rem; color: #3f3f3f; line-height: 1.1; text-align: center; }
 .rc-arrow { width: 32px; height: 22px; position: relative; }
 .rc-arrow::before { content: ""; position: absolute; left: 0; top: 7px; width: 20px; height: 8px; background: #8b8b8b; }
 .rc-arrow::after { content: ""; position: absolute; left: 18px; top: 0; border: 11px solid transparent; border-left: 13px solid #8b8b8b; border-right: 0; }
 .rc-flame { width: 14px; height: 14px; background: linear-gradient(#ffb84a, #e2621b); clip-path: polygon(50% 0, 85% 45%, 75% 100%, 25% 100%, 15% 45%); opacity: .85; }
-.rc-shapeless { font-size: .68rem; color: #555; }
-.rc-id { margin: 8px 0 0; font-size: .68rem; color: #6b6b6b; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.rc-shapeless { font-size: .68rem; color: #3f3f3f; }
+.rc-id { margin: 8px 0 0; font-size: .68rem; color: #3f3f3f; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 
 .slot { width: var(--slot); height: var(--slot); background: #8b8b8b; box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff;
   display: grid; place-items: center; position: relative; border: 0; padding: 0; margin: 0; cursor: pointer; }

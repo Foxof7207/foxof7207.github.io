@@ -4,7 +4,7 @@
 
 
 .av-sprite { display: inline-block; width: 32px; height: 32px; background: url(/assets/advancements/adv.png?v=37e1183f) no-repeat; image-rendering: pixelated; flex: none; }
-.av-item { display: inline-block; width: 20px; height: 20px; background: url(/assets/recipes/items.png?v=f1d307ee) no-repeat; background-size: 640px auto; image-rendering: pixelated; flex: none; }
+.av-item { display: inline-block; width: 20px; height: 20px; background: url(/assets/recipes/items.webp?v=a859c90c) no-repeat; background-size: 640px auto; image-rendering: pixelated; flex: none; }
 
 /* tabs (Minecraft advancement tabs) */
 .av-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
@@ -51,13 +51,13 @@
 .ac[data-f="task"] { --bar: #2f7d24; --bar-hi: #4caf3a; }
 .ac[data-f="goal"] { --bar: #1d4f8f; --bar-hi: #3a74c0; }
 .ac[data-f="challenge"] { --bar: #5b2c87; --bar-hi: #8452b5; }
-.ac.done { --bar: #9a7408; --bar-hi: #f5c518; }
+.ac.done { --bar: #806000; --bar-hi: #f5c518; }
 .ac-frame { width: 52px; height: 52px; flex: none; position: relative; background: url(/assets/advancements/frames.png) no-repeat; background-size: 312px 52px; image-rendering: pixelated; display: grid; place-items: center; }
 .ac-frame .av-sprite { position: relative; }
 .ac-head { flex: 1; min-width: 0; }
 .ac-title { margin: 0; font-family: var(--font-body); font-weight: 700; font-size: 1.02rem; line-height: 1.25; color: #fff; text-shadow: 1px 1px 0 rgba(0, 0, 0, .45); }
-.ac-meta { font-size: .72rem; letter-spacing: .5px; text-transform: uppercase; color: rgba(255, 255, 255, .85); }
-.ac-meta .hid { color: #ffb3b2; }
+.ac-meta { font-size: .72rem; letter-spacing: .5px; text-transform: uppercase; color: #fff; }
+.ac-meta .hid { color: #fff; }
 .ac-check { flex: none; width: 40px; height: 40px; border-radius: 8px; border: 2px solid rgba(0, 0, 0, .55); background: rgba(0, 0, 0, .25); cursor: pointer;
   display: grid; place-items: center; color: transparent; font-size: 1.3rem; font-weight: 700; padding: 0; }
 .ac-check:hover { background: rgba(0, 0, 0, .4); }

@@ -1,19 +1,19 @@
-# MatchaSMP – Servidor gratuito de Minecraft de supervivencia crossplay (Java, Bedrock y consola)
+# MatchaSMP – Servidor europeo de Minecraft survival con crossplay
 
-> MatchaSMP es un SMP de supervivencia de Minecraft gratuito y sin pay-to-win, con una progresión más lenta y gratificante, y crossplay entre Java, Bedrock, Xbox, PlayStation y Switch, con inventario y XP sincronizados.
+> Únete a MatchaSMP, un servidor gratuito de Minecraft survival alojado en Francia. Crossplay Java, Bedrock y consola, inventario y XP compartidos, sin pay-to-win.
 
 Source: https://matchasmp.eu/es/
 
 ---
 
-# *MatchaSMP*: el *servidor de supervivencia de Minecraft crossplay*
+# *MatchaSMP*: servidor europeo de supervivencia Minecraft
 
-Un servidor de supervivencia gratuito y sin pay-to-win, donde la progresión es lenta, gratificante y pensada para jugadores casuales. Juega en Java, Bedrock o consola con tu inventario y tu XP sincronizados.
+Un servidor de supervivencia gratuito alojado en Francia. Juega en el mismo mundo desde Java, Bedrock o consola, con inventario y XP vinculados. Progresión propia, sin pay-to-win.
 
 Sin pay-to-win
  Java + Bedrock + Consola
  Progreso sincronizado
- Juega desde cualquier lugar
+ Alojado en Francia
 
 Únete al servidor
 Únete al Discord
@@ -24,6 +24,45 @@ play.matchasmp.eu
 Puerto: 19132
 
 Se requiere Minecraft 26.3.
+
+## Cómo unirte
+
+Tres pasos: elige tu plataforma, copia la dirección, juega. Todo lo que necesitas está en la tarjeta.
+
+### Minecraft Java
+
+play.matchasmp.eu
+
+1. Abre Minecraft Java **26.3**
+2. Multijugador → Añadir servidor
+3. Pega `play.matchasmp.eu`
+
+Se requiere Minecraft Java 26.3 oficial.
+
+### Minecraft Bedrock
+
+play.matchasmp.eu<br>
+Puerto: 19132
+
+ Añadir a Minecraft
+
+Abre Minecraft y añade el servidor por ti (Windows, Android, iPhone, iPad). O añádelo manualmente:
+
+1. Jugar → Servidores → Añadir servidor
+2. Dirección: `play.matchasmp.eu`
+3. Puerto: `19132`
+
+### Consola
+
+Amigo: MatchaSMP
+
+1. Añade `MatchaSMP` como amigo en tu plataforma
+2. Abre Minecraft
+3. Únete desde la pestaña Amigos
+
+Se requiere una suscripción en línea para tu consola (Xbox, PlayStation o Switch). Es un requisito del fabricante de la consola, no nuestro.
+
+¿Necesitas ayuda para unirte? Pregunta en nuestro Discord o consulta la wiki.
 
 ## ¿Qué es MatchaSMP?
 
@@ -98,9 +137,9 @@ Java
 PlayStation
  Switch
 
-## Mina diamantes a 10.700 metros
+## Alojado en Francia, abierto a todos
 
-En casa, en el tren, en la cafetería, en el sofá, a altitud de crucero. Si tienes conexión, estás en MatchaSMP.
+Únete al mismo mundo de supervivencia desde Java, Bedrock o consola. MatchaSMP está alojado en Francia y recibe jugadores de cualquier lugar.
 
 MATCHASMP AIRLINES · TARJETA DE EMBARQUE
 
@@ -122,45 +161,6 @@ Estado
 Relajado en MatchaSMP
 
 Sí, de verdad: jugable incluso desde un avión sobre el Atlántico. Psst… desliza la parte verde hacia la izquierda.
-
-## Cómo unirte
-
-Tres pasos: elige tu plataforma, copia la dirección, juega. Todo lo que necesitas está en la tarjeta.
-
-### Minecraft Java
-
-play.matchasmp.eu
-
-1. Abre Minecraft Java **26.3**
-2. Multijugador → Añadir servidor
-3. Pega `play.matchasmp.eu`
-
-Se requiere Minecraft Java 26.3 oficial.
-
-### Minecraft Bedrock
-
-play.matchasmp.eu  
-Puerto: 19132
-
- Añadir a Minecraft
-
-Abre Minecraft y añade el servidor por ti (Windows, Android, iPhone, iPad). O añádelo manualmente:
-
-1. Jugar → Servidores → Añadir servidor
-2. Dirección: `play.matchasmp.eu`
-3. Puerto: `19132`
-
-### Consola
-
-Amigo: MatchaSMP
-
-1. Añade `MatchaSMP` como amigo en tu plataforma
-2. Abre Minecraft
-3. Únete desde la pestaña Amigos
-
-Se requiere una suscripción en línea para tu consola (Xbox, PlayStation o Switch). Es un requisito del fabricante de la consola, no nuestro.
-
-¿Necesitas ayuda para unirte? Pregunta en nuestro Discord o consulta la wiki.
 
 ## FAQ
 

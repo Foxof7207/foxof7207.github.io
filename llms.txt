@@ -55,27 +55,10 @@ Casual and adult survival players, friend groups, and players on different platf
 ## Links
 - Website: https://matchasmp.eu/
 - Wiki: https://matchasmp.eu/wiki.html
-- Modrinth: https://modrinth.com/server/gilly-smp
+- Modrinth: https://modrinth.com/server/matcha-smp-eu
 - Simple Voice Chat (optional mod): https://modrinth.com/plugin/simple-voice-chat
 - Discord: https://discord.gg/QjfVSgzDNe
-- Store: https://gillysmp.craftingstore.net/
-
-## Long-tail guides
-Short, question-shaped pages answering specific MatchaSMP queries. Each page is a consolidated hub with self-contained answers (FAQPage structured data). Translations live under /fr/guides/, /de/guides/ and /es/guides/.
-- [Joining a Crossplay Minecraft Server](https://matchasmp.eu/guides/join.html): How to join a crossplay Minecraft survival server from Java, Bedrock, Xbox, PlayStation or Switch: addresses, ports, versions, accounts and the resource pack.
-- [Crossplay & Shared Progress](https://matchasmp.eu/guides/crossplay.html): How Java, Bedrock and console players share one Minecraft world: account linking, shared progress, usernames, resource packs and voice chat explained.
-- [Death, Hearts & Healing](https://matchasmp.eu/guides/death-and-healing.html): Why Minecraft health doesn't regenerate on this survival rework, what dying costs in maximum hearts, and how to heal with food, potions and Crystal Hearts.
-- [Mobs, Phantoms & Darkness](https://matchasmp.eu/guides/mobs-and-darkness.html): Why creepers and phantoms are rare on this Minecraft survival rework, how true darkness works, when the surface is safe and how sleeping speeds up nights.
-- [Alloys, Stations & Tools](https://matchasmp.eu/guides/alloys-and-stations.html): How to make steel, Hepatizon and Electrum alloys in Minecraft, which stations unlock first, where silver is found and why iron needs a Blast Furnace.
-- [Recipes & Advancements](https://matchasmp.eu/guides/recipes-and-advancements.html): Find every recipe and follow the advancements in a custom Minecraft survival rework, including on Bedrock, where the in-game menus are limited.
-- [World, Difficulty & Dimensions](https://matchasmp.eu/guides/world-and-dimensions.html): Minecraft survival world guide covering Easy difficulty, terrain, when the Nether and End open, Nether portal alignment, season resets and the world border.
-- [Ender Chest, Homes & Ranks](https://matchasmp.eu/guides/ranks-and-storage.html): How ender chest rows, homes, public homes and sharing work on a Minecraft survival server, and what each rank unlocks, from the default tier up to Diamond.
-- [Server Economy: Points, Orders & Trading](https://matchasmp.eu/guides/points-orders-trading.html): How a player-driven Minecraft survival economy works: server points, buy orders that pay out while you're offline, player trades, payments and referral rewards.
-- [Chat, Voice Chat & AFK](https://matchasmp.eu/guides/chat-voice-afk.html): How global chat, private messages, spam filtering, Java voice chat and AFK rules work on a Minecraft survival server, with the commands you need.
-- [Server Rules & Quality of Life](https://matchasmp.eu/guides/rules-support-qol.html): Survival server rules on PvP, griefing, cheat mods and land claims, plus quality-of-life tweaks, ban appeals and how to reach staff on a Minecraft server.
-- [Find a Matcha Flavoured Server](https://matchasmp.eu/guides/matcha-server.html): How to choose a Matcha Flavoured Minecraft server: what to check for server-side install, pay-to-win, platforms and crossplay. MatchaSMP is one European option.
-- [What Is Matcha Flavoured?](https://matchasmp.eu/guides/what-is-matcha.html): What is Matcha Flavoured? A Minecraft datapack that removes hunger and natural regeneration, adds alloys and makes death less punishing for casual players.
-- [All guides](https://matchasmp.eu/guides/): index of every topic hub.
+- Store: https://shop.matchasmp.eu/
 
 ## Machine-readable pages
 Every page has a Markdown twin at the same path with a .md suffix. Fetch these directly or follow the <link rel="alternate" type="text/markdown"> element in each page's head.
@@ -83,17 +66,3 @@ Every page has a Markdown twin at the same path with a .md suffix. Fetch these d
 - [Wiki (Markdown)](https://matchasmp.eu/wiki.md)
 - [Recipes (Markdown)](https://matchasmp.eu/recipes.md)
 - [Advancements (Markdown)](https://matchasmp.eu/advancements.md)
-- [Joining a Crossplay Minecraft Server (Markdown)](https://matchasmp.eu/guides/join.md)
-- [Crossplay & Shared Progress (Markdown)](https://matchasmp.eu/guides/crossplay.md)
-- [Death, Hearts & Healing (Markdown)](https://matchasmp.eu/guides/death-and-healing.md)
-- [Mobs, Phantoms & Darkness (Markdown)](https://matchasmp.eu/guides/mobs-and-darkness.md)
-- [Alloys, Stations & Tools (Markdown)](https://matchasmp.eu/guides/alloys-and-stations.md)
-- [Recipes & Advancements (Markdown)](https://matchasmp.eu/guides/recipes-and-advancements.md)
-- [World, Difficulty & Dimensions (Markdown)](https://matchasmp.eu/guides/world-and-dimensions.md)
-- [Ender Chest, Homes & Ranks (Markdown)](https://matchasmp.eu/guides/ranks-and-storage.md)
-- [Server Economy: Points, Orders & Trading (Markdown)](https://matchasmp.eu/guides/points-orders-trading.md)
-- [Chat, Voice Chat & AFK (Markdown)](https://matchasmp.eu/guides/chat-voice-afk.md)
-- [Server Rules & Quality of Life (Markdown)](https://matchasmp.eu/guides/rules-support-qol.md)
-- [Find a Matcha Flavoured Server (Markdown)](https://matchasmp.eu/guides/matcha-server.md)
-- [What Is Matcha Flavoured? (Markdown)](https://matchasmp.eu/guides/what-is-matcha.md)
-- [All guides (Markdown)](https://matchasmp.eu/guides/index.md)
