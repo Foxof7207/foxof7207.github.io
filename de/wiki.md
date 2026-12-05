@@ -37,7 +37,7 @@ Keine Ergebnisse. Versuche ein anderes Stichwort oder frag auf unserem Discord.
 
 ### Was für ein Server ist MatchaSMP?
 
-Ein langsames, nicht pay-to-win **Survival-SMP** (Schwierigkeit Einfach, bis zu 20 Spieler, Online-Modus, keine Whitelist) mit einer eigenen Survival-Überarbeitung. Der Fortschritt ist überarbeitet und langsamer, damit Casual-Spieler ohne Mob- oder XP-Farmen mithalten können. Java-, Bedrock- und Konsolenspieler teilen sich eine Welt.
+Ein langsames, nicht pay-to-win **Survival-SMP** (Schwierigkeit Einfach, bis zu 40 Spieler, Online-Modus, keine Whitelist) mit einer eigenen Survival-Überarbeitung. Der Fortschritt ist überarbeitet und langsamer, damit Casual-Spieler ohne Mob- oder XP-Farmen mithalten können. Java-, Bedrock- und Konsolenspieler teilen sich eine Welt.
 
 ### Wie trete ich bei?
 
@@ -129,7 +129,7 @@ Ja, und du solltest es: Sie liefern seltene Materialien und Göttliche Fragmente
 
 ### Kann ich in den Nether oder das End gehen?
 
-Noch nicht. Beide sind geschlossen und öffnen schrittweise. Der Nether öffnet nach dem nächsten großen Update, er wird also mit der neuesten Version der Überarbeitung erzeugt.
+Ja, der Nether ist offen. Das End bleibt geschlossen und öffnet schrittweise.
 
 ### Und Angeln, Essen und Verzaubern?
 
@@ -176,7 +176,7 @@ Die Oberwelt nutzt **echte Dunkelheit**: Ohne Lichtquelle ist es stockfinster. N
 
 ### Sind der Nether und das End offen?
 
-Nein, beide Portale sind vorerst geschlossen und öffnen schrittweise, damit alle zuerst die frühe Phase genießen können. Der Nether öffnet nach dem nächsten großen Update. Dann gilt: `/portal` zeigt dir, wo du ein Portal in der anderen Dimension bauen musst, damit beide zusammenpassen, und Nether-Portale können jede Größe oder Form haben.
+Der Nether ist offen. Das End bleibt vorerst geschlossen und öffnet schrittweise, damit alle zuerst die frühe Phase genießen können. `/portal` zeigt dir, wo du ein Portal in der anderen Dimension bauen musst, damit beide zusammenpassen, und Nether-Portale können jede Größe oder Form haben.
 
 ### Gibt es eine Weltgrenze?
 
@@ -435,7 +435,7 @@ Dies sind alle Befehle, die Spieler nutzen können. Alles andere ist blockiert, 
 
 ### Werkzeuge
 
-`/ch` (`/coordshud`), `/afk`, `/duraping` (`/durabilityping`, mit `config` zum Anpassen), `/portal` (wo ein passendes Nether-Portal gebaut wird, sobald der Nether offen ist), `/mechanics`
+`/ch` (`/coordshud`), `/afk`, `/duraping` (`/durabilityping`, mit `config` zum Anpassen), `/portal` (wo ein passendes Nether-Portal gebaut wird), `/mechanics`
 
 ### Empfehlungen
 
@@ -505,7 +505,7 @@ Vanilla-Terrain und -Biome, plus zusätzliche Erze, Bäume und Strukturen, alles
 
 ### Was sind die Grenzen des Servers?
 
-Bis zu **20 Spieler**, Schwierigkeit **Einfach**, Online-Modus an (es ist also ein legitimes Konto nötig) und keine Whitelist. Die Welt wird am Ende jeder Saison zurückgesetzt.
+Bis zu **40 Spieler**, Schwierigkeit **Einfach**, Online-Modus an (es ist also ein legitimes Konto nötig) und keine Whitelist. Die Welt wird am Ende jeder Saison zurückgesetzt.
 
 ### Was ist die AFK-Zone?
 
@@ -583,4 +583,4 @@ Clientseitige Mods (Performance, Minimap, Shader, Sprachchat) sind erlaubt. Chea
 
 ### Kann ich in den Nether gehen?
 
-Noch nicht. Siehe Welt & Fortschritt.
+Ja. Siehe Welt & Fortschritt.

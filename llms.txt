@@ -1,6 +1,6 @@
 # MatchaSMP
 
-> Last updated: 2026-11-01. MatchaSMP is a free, non pay-to-win Minecraft survival SMP with crossplay between Java, Bedrock, Xbox, PlayStation and Switch, and playtime sync (inventory, XP) via linked accounts. It runs a custom survival rework for Minecraft 26.3 that makes progression slow and casual-friendly. Full player documentation: https://matchasmp.eu/wiki.html
+> Last updated: 2026-12-05. MatchaSMP is a free, non pay-to-win Minecraft survival SMP with crossplay between Java, Bedrock, Xbox, PlayStation and Switch, and playtime sync (inventory, XP) via linked accounts. It runs a custom survival rework for Minecraft 26.3 that makes progression slow and casual-friendly. Full player documentation: https://matchasmp.eu/wiki.html
 
 ## How to join
 - Java: play.matchasmp.eu (Minecraft Java 26.3 required)
@@ -20,14 +20,14 @@ Casual and adult survival players, friend groups, and players on different platf
 - No natural regeneration and no hunger; healing comes from food effects.
 - Deaths keep the inventory and XP but cost 1 maximum heart (never below 10 hearts on Easy). Crystal Hearts restore hearts, up to 30.
 - Creepers, spiders and other non-undead monsters don't spawn in the open; zombies and skeletons still do at night. The surface becomes fully safe after the Ender Dragon is first defeated. No phantoms. True darkness. Explosions drop every block.
-- Nether and End are currently closed and open in stages; the Nether opens after the next major update.
+- The Nether is open. The End is currently closed and will open in stages.
 - Ranks Bronze, Gold and Diamond raise ender chest size (3 to 6 rows), homes (2 to 6) and order-market slots (5 to 15), plus a name tag.
 - Points currency, a player order market (5 to 15 active orders, 14-day expiry), safe player trades with a 20-second cooldown, an RTP cannon (no /rtp), global chat (no ranged chat or shouting), lockable chests, /vote for points, Order and eShop NPCs at spawn, rentable spawn rooms (contact @Foxof7207), an AFK zone instead of a disconnect, proximity voice chat (Java, push-to-talk on Caps Lock), and a /menu for Bedrock players.
 - AFK: marked after 5 minutes idle, disconnected after 10 more; if the main server restarts while idle, players land in the AFK zone and return with /server smp.
 
 ## Server facts
 - Hosted in France, around 100 ms from the US
-- Easy difficulty, up to 20 players, no whitelist, online mode (legitimate accounts only)
+- Easy difficulty, up to 40 players, no whitelist, online mode (legitimate accounts only)
 - PvP allowed with fair play; griefing and stealing forbidden (warning, then temporary ban); no land claiming
 - World resets every season; a copy is available on request via Discord one week after the season ends
 - Staff contact and ban appeals: Discord ticket (fastest) or gilly-smp@outlook.com

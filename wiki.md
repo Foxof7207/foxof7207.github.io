@@ -37,7 +37,7 @@ No results. Try another keyword, or ask in our Discord.
 
 ### What kind of server is MatchaSMP?
 
-A slow-paced, non pay-to-win **survival SMP** (Easy difficulty, up to 20 players, online mode, no whitelist) with a custom survival rework. Progression is reworked and slower so casual players can keep up without mob farms or XP farms. Java, Bedrock and console players share one world.
+A slow-paced, non pay-to-win **survival SMP** (Easy difficulty, up to 40 players, online mode, no whitelist) with a custom survival rework. Progression is reworked and slower so casual players can keep up without mob farms or XP farms. Java, Bedrock and console players share one world.
 
 ### How do I join?
 
@@ -129,7 +129,7 @@ Yes, and you should: they drop rare materials and Divine Fragments. Don't use sp
 
 ### Can I go to the Nether or the End?
 
-Not yet. Both are closed and will open in stages. The Nether opens after the next major update, so it generates with the newest version of the rework.
+Yes, the Nether is open. The End is still closed and will open in stages.
 
 ### What about fishing, food and enchanting?
 
@@ -176,7 +176,7 @@ The Overworld uses **true darkness**: with no light source, it's pitch black. Ca
 
 ### Are the Nether and the End open?
 
-No, both portals are closed for now and will be opened in stages so everyone can enjoy the early game first. The Nether opens after the next major update. When it does: `/portal` tells you where to build a portal in the other dimension so the two line up, and Nether portals can be any size or shape.
+The Nether is open. The End is still closed and will open in stages so everyone can enjoy the early game first. `/portal` tells you where to build a portal in the other dimension so the two line up, and Nether portals can be any size or shape.
 
 ### Is there a world border?
 
@@ -435,7 +435,7 @@ These are all the commands players can use. Anything else is blocked, hidden fro
 
 ### Tools
 
-`/ch` (`/coordshud`), `/afk`, `/duraping` (`/durabilityping`, with `config` to customise), `/portal` (where to build a matching Nether portal, once the Nether is open), `/mechanics`
+`/ch` (`/coordshud`), `/afk`, `/duraping` (`/durabilityping`, with `config` to customise), `/portal` (where to build a matching Nether portal), `/mechanics`
 
 ### Referrals
 
@@ -505,7 +505,7 @@ Vanilla terrain and biomes, plus extra ores, trees and structures, all with vani
 
 ### What are the server's limits?
 
-Up to **20 players**, **Easy** difficulty, online mode on (so a legitimate account is required) and no whitelist. The world resets at the end of each season.
+Up to **40 players**, **Easy** difficulty, online mode on (so a legitimate account is required) and no whitelist. The world resets at the end of each season.
 
 ### What's the AFK zone?
 
@@ -583,4 +583,4 @@ Client-side mods (performance, minimap, shaders, voice chat) are fine. Cheating 
 
 ### Can I go to the Nether?
 
-Not yet. See World & progression.
+Yes. See World & progression.
