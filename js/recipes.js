@@ -455,7 +455,7 @@
   bg.addEventListener('click', function (e) { if (e.target === bg) closeSheet(); });
 
   // ---------- boot ----------
-  fetch('/assets/recipes/recipes.json?v=6c655678').then(function (r) { return r.json(); }).then(function (data) {
+  fetch('/assets/recipes/recipes.json?v=f5a378c4').then(function (r) { return r.json(); }).then(function (data) {
     build(data);
     readHash();
     renderChips();

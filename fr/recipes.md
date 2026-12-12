@@ -10,7 +10,7 @@ Source: https://matchasmp.eu/fr/recipes.html
 
 Toutes les recettes de la refonte de la survie, y compris celles du Four à boue, du Four, du haut-fourneau, de l'Allumage et de la table de forge que le livre de recettes intégré de Bedrock ne peut pas afficher. Touchez un objet pour voir comment le fabriquer et à quoi il sert.
 
-1 266 recettes
+1 279 recettes
  Pensé pour Bedrock
  Guide des progrès →
 

@@ -10,7 +10,7 @@ Source: https://matchasmp.eu/es/recipes.html
 
 Cada receta de la reelaboración de la supervivencia, incluidas las del horno de barro, el horno, el alto horno, la yesca y la mesa de herrería que el libro de recetas integrado de Bedrock no puede mostrar. Toca cualquier objeto para ver cómo se fabrica y en qué se usa.
 
-1.266 recetas
+1.279 recetas
  Pensado para Bedrock
  Guía de logros →
 

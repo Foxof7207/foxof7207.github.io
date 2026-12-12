@@ -4,7 +4,7 @@
 
 
 .av-sprite { display: inline-block; width: 32px; height: 32px; background: url(/assets/advancements/adv.png?v=37e1183f) no-repeat; image-rendering: pixelated; flex: none; }
-.av-item { display: inline-block; width: 20px; height: 20px; background: url(/assets/recipes/items.webp?v=a859c90c) no-repeat; background-size: 640px auto; image-rendering: pixelated; flex: none; }
+.av-item { display: inline-block; width: 20px; height: 20px; background: url(/assets/recipes/items.webp?v=240d22f6) no-repeat; background-size: 640px auto; image-rendering: pixelated; flex: none; }
 
 /* tabs (Minecraft advancement tabs) */
 .av-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }

@@ -34,7 +34,7 @@
 .rv-tabs button:disabled { opacity: .45; cursor: default; }
 
 /* sprite icons */
-.ico-i { display: inline-block; width: 32px; height: 32px; background-image: url(/assets/recipes/items.webp?v=a859c90c); background-repeat: no-repeat;
+.ico-i { display: inline-block; width: 32px; height: 32px; background-image: url(/assets/recipes/items.webp?v=240d22f6); background-repeat: no-repeat;
   image-rendering: pixelated; flex: none; }
 .ico-i.sm { width: 20px; height: 20px; }
 

@@ -10,7 +10,7 @@ Source: https://matchasmp.eu/de/recipes.html
 
 Jedes Rezept der Survival-Überarbeitung, einschließlich der Rezepte für Schlammofen, Ofen, Hochofen, Anzünder und Schmiedetisch, die das Rezeptbuch von Bedrock nicht anzeigen kann. Tippe auf einen Gegenstand, um zu sehen, wie du ihn herstellst und wofür er verwendet wird.
 
-1.266 Rezepte
+1.279 Rezepte
  Für Bedrock gemacht
  Fortschrittsleitfaden →
 

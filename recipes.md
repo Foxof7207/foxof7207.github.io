@@ -10,7 +10,7 @@ Source: https://matchasmp.eu/recipes.html
 
 Every recipe of the survival rework, including the Mud Kiln, Oven, Blast Furnace, Kindling and Smithing Table recipes that Bedrock's in-game recipe book can't show. Tap any item to see how to make it and what it's used in.
 
-1,266 recipes
+1,279 recipes
  Made for Bedrock
  Advancement Guide →
 
